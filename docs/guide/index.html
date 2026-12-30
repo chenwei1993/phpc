@@ -1,10 +1,10 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>文档 · phpc</title>
-<meta name="description" content="phpc 官方文档：安装、内置类 HttpServer / TcpServer / UdpServer / Coroutine / PDO、运行时 API、完整内置函数参考。">
+<meta name="description" content="phpc 官方文档：安装、内置类 HttpServer / TcpServer / UdpServer / Coroutine / PDO / Requests、运行时 API、完整内置函数参考。">
 <meta name="theme-color" content="#0b0e13">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c8f751'/%3E%3Ctext x='32' y='45' font-family='monospace' font-size='38' font-weight='700' text-anchor='middle' fill='%230b0e13'%3Ep%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,7 +46,7 @@
     <a href="#coroutine">Coroutine <span class="tag a">协程</span></a>
     <a href="#pdo">PDO <span class="tag a">数据库</span></a>
     <div class="side-group">运行时</div>
-    <a href="#http-client">发起 HTTP 请求</a>
+    <a href="#http-client">HTTP 客户端 Requests <span class="tag a">新</span></a>
     <a href="#http-globals">服务器全局变量</a>
     <a href="#exceptions">异常与错误</a>
     <a href="#multivm">多 VM 与全局状态</a>
@@ -64,8 +64,10 @@
       <div class="cards">
         <a class="card" href="#http"><i>:: 内置类</i><b>HttpServer</b><span>生产可用的 HTTP 服务器：超时、日志、panic 恢复、优雅关闭、多 VM 多核并行。</span></a>
         <a class="card" href="#coroutine"><i>:: 运行时</i><b>Coroutine 协程</b><span>普通 PHP 语法实现异步：run / await / all / allSettled / race / isDone。</span></a>
+        <a class="card" href="#http-client"><i>:: HTTP 客户端</i><b>Requests</b><span>参考 Python requests：GET/POST/JSON/文件上传、会话 Cookie、重定向、超时、认证。</span></a>
         <a class="card" href="#pdo"><i>:: 数据库</i><b>PDO + MySQL / SQLite</b><span>预处理语句、命名参数、事务、fetch 模式与异常。</span></a>
         <a class="card" href="#functions"><i>:: 参考</i><b>403 个内置函数</b><span>按分类浏览、搜索、复制签名与示例。</span></a>
+        <a class="card" href="#cli"><i>:: 开始</i><b>命令行工具</b><span>run / build / compile / disasm / serve / aot，从源码到单文件可执行程序。</span></a>
       </div>
 
       <!-- ======================= 开始 ======================= -->
@@ -463,20 +465,122 @@ PHPC_WORKERS=4 phpc serve serve_script.php</code></pre></div>
       <div class="callout warn"><span class="ic">注意</span><p><strong>结果集在 query/execute 时即全部缓冲到内存</strong>并关闭 <code>rows</code>，所以可以在同一个 PDO 上“先 fetch 一行，再执行别的语句 / 开启事务”而不会死锁；代价是超大结果集会占用内存。SQLite 限制为单连接（<code>SetMaxOpenConns(1)</code>）。<strong>多 VM 模式下每个 worker 持有一条自己的 MySQL 连接</strong>（连接数 = worker 数），部署时留意 MySQL 的 <code>max_connections</code>。</p></div>
       <div class="callout"><span class="ic">提示</span><p>连接参数建议从环境变量读取：<code>getenv("DB_HOST")</code>，不要把密码硬编码在脚本里。SQLite 数据库文件的绝对路径在 Windows 下请用正斜杠或转义。</p></div>
 
-      <!-- ======================= 发起 HTTP 请求 ======================= -->
-      <h2 id="http-client"><span class="no">08</span>发起 HTTP 请求<a class="anchor" href="#http-client" aria-label="链接到本节">#</a></h2>
-      <p><code>file_get_contents()</code> 传入 <code>http://</code> 或 <code>https://</code> 地址时，phpc 内置的 HTTP 客户端会发起 GET 请求并返回响应体字符串（自动处理 gzip，默认超时 15 秒）。响应头会写入本次函数调用所在作用域的 <code>$http_response_header</code> 变量（与 PHP 行为一致）。</p>
-      <div class="code"><div class="bar"><span class="barfile"><i></i>http_client.php</span><button class="copy" type="button">复制</button></div>
-<pre><code><span class="tk-k">&lt;?php</span>
-<span class="tk-n">$html</span> = <span class="tk-f">file_get_contents</span>(<span class="tk-s">"https://example.com/"</span>);
-<span class="tk-k">echo</span> <span class="tk-n">$http_response_header</span>[<span class="tk-n">0</span>] ?? <span class="tk-s">"?"</span>, <span class="tk-s">"\n"</span>;   <span class="tk-c">// HTTP/1.1 200 OK</span>
-<span class="tk-k">echo</span> <span class="tk-f">strlen</span>(<span class="tk-n">$html</span>), <span class="tk-s">" bytes\n"</span>;
+      <!-- ======================= HTTP 客户端 Requests ======================= -->
+      <h2 id="http-client"><span class="no">08</span>HTTP 客户端 Requests<a class="anchor" href="#http-client" aria-label="链接到本节">#</a></h2>
+      <p>内置类 <code>Requests</code> 参考 Python 的 requests 库：静态调用发一次性请求，实例调用（<code>new Requests(...)</code>）是带 Cookie 与默认选项的会话。支持全部 HTTP 方法、JSON / 表单 / multipart 文件上传、重定向、Basic 认证、超时、代理与 TLS 校验开关。网络 I/O 期间释放 VM 锁，在 <code>Coroutine</code> 与 <code>HttpServer</code> 回调中可以并发执行。</p>
 
-<span class="tk-c">// 并发请求多个地址（阻塞点释放 VM 锁）</span>
-<span class="tk-n">$a</span> = <span class="tk-f">Coroutine::run</span>(<span class="tk-k">fn</span>() =&gt; <span class="tk-f">file_get_contents</span>(<span class="tk-s">"https://example.com/"</span>));
-<span class="tk-n">$b</span> = <span class="tk-f">Coroutine::run</span>(<span class="tk-k">fn</span>() =&gt; <span class="tk-f">file_get_contents</span>(<span class="tk-s">"https://example.org/"</span>));
-<span class="tk-k">echo</span> <span class="tk-f">strlen</span>(<span class="tk-f">Coroutine::await</span>(<span class="tk-n">$a</span>)) + <span class="tk-f">strlen</span>(<span class="tk-f">Coroutine::await</span>(<span class="tk-n">$b</span>)), <span class="tk-s">" bytes\n"</span>;</code></pre></div>
-      <div class="callout"><span class="ic">说明</span><p>目前没有独立的 HTTP 客户端类；POST 请求、自定义请求头等能力暂未提供。在 <code>HttpServer</code> 回调里也可以直接调用 <code>file_get_contents</code> 访问上游接口。</p></div>
+      <h3 id="requests-quick">快速开始<a class="anchor" href="#requests-quick" aria-label="链接到本节">#</a></h3>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>requests.php</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-k">&lt;?php</span>
+<span class="tk-c">// 1) 静态调用：GET + 查询参数，解析 JSON 响应</span>
+<span class="tk-n">$r</span> = <span class="tk-f">Requests::get</span>(<span class="tk-s">"https://api.example.com/users"</span>, [<span class="tk-s">"params"</span> =&gt; [<span class="tk-s">"page"</span> =&gt; <span class="tk-n">2</span>]]);
+<span class="tk-k">echo</span> <span class="tk-n">$r</span>-&gt;status, <span class="tk-s">" "</span>, <span class="tk-n">$r</span>-&gt;ok ? <span class="tk-s">"ok"</span> : <span class="tk-s">"fail"</span>, <span class="tk-s">"\n"</span>;
+<span class="tk-n">$users</span> = <span class="tk-n">$r</span>-&gt;<span class="tk-f">json</span>();                  <span class="tk-c">// 默认关联数组；json(false) 返回对象</span>
+
+<span class="tk-c">// 2) POST JSON</span>
+<span class="tk-n">$r</span> = <span class="tk-f">Requests::post</span>(<span class="tk-s">"https://api.example.com/users"</span>, [
+    <span class="tk-s">"json"</span> =&gt; [<span class="tk-s">"name"</span> =&gt; <span class="tk-s">"张三"</span>, <span class="tk-s">"age"</span> =&gt; <span class="tk-n">30</span>],
+]);
+
+<span class="tk-c">// 3) 会话：Cookie 自动保存，默认请求头/超时合并进每次请求</span>
+<span class="tk-n">$s</span> = <span class="tk-k">new</span> Requests([<span class="tk-s">"headers"</span> =&gt; [<span class="tk-s">"X-Token"</span> =&gt; <span class="tk-s">"abc"</span>], <span class="tk-s">"timeout"</span> =&gt; <span class="tk-n">10</span>]);
+<span class="tk-n">$s</span>-&gt;<span class="tk-f">post</span>(<span class="tk-s">"https://api.example.com/login"</span>, [<span class="tk-s">"data"</span> =&gt; [<span class="tk-s">"user"</span> =&gt; <span class="tk-s">"bob"</span>, <span class="tk-s">"pass"</span> =&gt; <span class="tk-s">"p@ss"</span>]]);
+<span class="tk-n">$me</span> = <span class="tk-n">$s</span>-&gt;<span class="tk-f">get</span>(<span class="tk-s">"https://api.example.com/me"</span>);   <span class="tk-c">// 自动携带 Cookie 与 X-Token</span>
+<span class="tk-k">echo</span> <span class="tk-n">$me</span>-&gt;<span class="tk-f">header</span>(<span class="tk-s">"content-type"</span>), <span class="tk-s">"\n"</span>;</code></pre></div>
+
+      <h3 id="requests-methods">请求方法<a class="anchor" href="#requests-methods" aria-label="链接到本节">#</a></h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>方法</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>Requests::get($url, $options = [])</code></td><td>GET；实例调用 <code>$s-&gt;get(...)</code> 使用会话</td></tr>
+          <tr><td><code>post / put / patch / delete / head / options</code></td><td>同签名，分别使用对应 HTTP 方法</td></tr>
+          <tr><td><code>request($method, $url, $options = [])</code></td><td>任意方法，如 <code>Requests::request("PROPFIND", $url)</code></td></tr>
+          <tr><td><code>download($url, $save_to, $options = [])</code></td><td>GET 并把响应体写入文件，返回响应对象</td></tr>
+          <tr><td><code>$s-&gt;setHeader($name, $value)</code></td><td>会话方法：设置默认请求头（同名不区分大小写覆盖），返回 <code>$this</code></td></tr>
+          <tr><td><code>$s-&gt;setOption($name, $value)</code></td><td>会话方法：设置默认选项（如 <code>timeout</code>），返回 <code>$this</code></td></tr>
+          <tr><td><code>$s-&gt;clearCookies()</code></td><td>会话方法：清空 Cookie</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 id="requests-options">请求选项 <code>$options</code><a class="anchor" href="#requests-options" aria-label="链接到本节">#</a></h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>选项</th><th>类型</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>params</code> <span class="tag">别名 query</span></td><td>array</td><td>追加到 URL 查询串，支持嵌套数组（<code>a[b]=1</code>）</td></tr>
+          <tr><td><code>data</code> <span class="tag">别名 form / body</span></td><td>array | string</td><td>数组 → <code>application/x-www-form-urlencoded</code>；字符串 → 原始请求体</td></tr>
+          <tr><td><code>json</code></td><td>mixed</td><td>JSON 序列化为请求体，自动设置 <code>Content-Type: application/json</code></td></tr>
+          <tr><td><code>files</code></td><td>array</td><td>multipart 文件上传：<code>["field" =&gt; "路径"]</code> 或 <code>["field" =&gt; ["path" =&gt; ..., "filename" =&gt; ..., "type" =&gt; ...]]</code> 或 <code>["field" =&gt; ["content" =&gt; "...", "filename" =&gt; "..."]]</code>，可与 <code>data</code> 表单字段同用</td></tr>
+          <tr><td><code>headers</code></td><td>array</td><td>请求头；值为数组时发送多行同名头；<code>Host</code> 会设置到 <code>req.Host</code></td></tr>
+          <tr><td><code>cookies</code></td><td>array</td><td>本次请求附加的 Cookie</td></tr>
+          <tr><td><code>auth</code></td><td>array | string</td><td>Basic 认证：<code>["user", "pass"]</code> 或 <code>"user:pass"</code></td></tr>
+          <tr><td><code>timeout</code></td><td>float</td><td>总超时秒数（连接 + 读取），默认 30；超时抛 <code>RequestsException</code>；<code>0</code> 不限</td></tr>
+          <tr><td><code>allow_redirects</code> <span class="tag">别名 follow_redirects</span></td><td>bool</td><td>是否跟随重定向，默认 <code>true</code></td></tr>
+          <tr><td><code>max_redirects</code></td><td>int</td><td>最大重定向次数，默认 10，超出抛异常</td></tr>
+          <tr><td><code>verify</code></td><td>bool</td><td>是否校验 TLS 证书，默认 <code>true</code>；<code>false</code> 跳过（仅自签名测试）</td></tr>
+          <tr><td><code>proxy</code></td><td>string</td><td>代理地址如 <code>"http://127.0.0.1:7890"</code>；不设则使用环境变量代理</td></tr>
+          <tr><td><code>user_agent</code></td><td>string</td><td>默认 <code>phpc-Requests/0.1</code></td></tr>
+          <tr><td><code>referer</code> / <code>content_type</code></td><td>string</td><td>快捷设置 <code>Referer</code> / <code>Content-Type</code>（请求头已有则不覆盖）</td></tr>
+          <tr><td><code>base_url</code></td><td>string</td><td><code>$url</code> 不含 <code>://</code> 时自动拼在前面</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 id="requests-response">响应对象 <code>RequestsResponse</code><a class="anchor" href="#requests-response" aria-label="链接到本节">#</a></h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>成员</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>$r-&gt;status</code></td><td>状态码（int）；别名 <code>getStatusCode()</code></td></tr>
+          <tr><td><code>$r-&gt;ok</code></td><td>是否 <code>&lt; 400</code>（bool）</td></tr>
+          <tr><td><code>$r-&gt;reason</code></td><td>状态短语（<code>"OK"</code> / <code>"Not Found"</code>）</td></tr>
+          <tr><td><code>$r-&gt;url</code></td><td>最终 URL（跟随重定向后）</td></tr>
+          <tr><td><code>$r-&gt;body</code> / <code>$r-&gt;text</code> / <code>$r-&gt;text()</code></td><td>响应体字符串</td></tr>
+          <tr><td><code>$r-&gt;headers</code></td><td>响应头数组（键小写，多值用 <code>", "</code> 连接）</td></tr>
+          <tr><td><code>$r-&gt;header($name, $default = null)</code></td><td>取单个响应头（键不区分大小写）</td></tr>
+          <tr><td><code>$r-&gt;cookies</code></td><td>响应的 <code>Set-Cookie</code>：<code>["name" =&gt; "value"]</code></td></tr>
+          <tr><td><code>$r-&gt;elapsed</code></td><td>请求耗时（秒，float）</td></tr>
+          <tr><td><code>$r-&gt;json($assoc = true)</code></td><td>解析 JSON：默认关联数组，<code>false</code> 返回对象；非法 JSON 抛 <code>RequestsException</code></td></tr>
+          <tr><td><code>$r-&gt;raiseForStatus()</code></td><td>状态码 ≥ 400 时抛 <code>RequestsException</code></td></tr>
+          <tr><td><code>$r-&gt;save($path)</code></td><td>把响应体写入文件，返回写入字节数</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 id="requests-examples">更多示例<a class="anchor" href="#requests-examples" aria-label="链接到本节">#</a></h3>
+      <p>文件上传（multipart）：</p>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>upload.php</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-n">$r</span> = <span class="tk-f">Requests::post</span>(<span class="tk-s">"https://api.example.com/upload"</span>, [
+    <span class="tk-s">"data"</span>  =&gt; [<span class="tk-s">"title"</span> =&gt; <span class="tk-s">"报告"</span>, <span class="tk-s">"tags"</span> =&gt; [<span class="tk-s">"a"</span>, <span class="tk-s">"b"</span>]],
+    <span class="tk-s">"files"</span> =&gt; [
+        <span class="tk-s">"doc"</span>  =&gt; <span class="tk-s">"report.pdf"</span>,                                                        <span class="tk-c">// 文件路径</span>
+        <span class="tk-s">"memo"</span> =&gt; [<span class="tk-s">"content"</span> =&gt; <span class="tk-s">"hello"</span>, <span class="tk-s">"filename"</span> =&gt; <span class="tk-s">"memo.txt"</span>, <span class="tk-s">"type"</span> =&gt; <span class="tk-s">"text/plain"</span>],
+    ],
+]);</code></pre></div>
+      <p>认证、超时与错误处理：</p>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>auth.php</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-k">try</span> {
+    <span class="tk-n">$r</span> = <span class="tk-f">Requests::get</span>(<span class="tk-s">"https://api.example.com/private"</span>, [
+        <span class="tk-s">"auth"</span>    =&gt; [<span class="tk-s">"admin"</span>, <span class="tk-s">"secret"</span>],
+        <span class="tk-s">"timeout"</span> =&gt; <span class="tk-n">5</span>,
+    ]);
+    <span class="tk-n">$r</span>-&gt;<span class="tk-f">raiseForStatus</span>();      <span class="tk-c">// 4xx/5xx 抛 RequestsException</span>
+    <span class="tk-k">echo</span> <span class="tk-n">$r</span>-&gt;body;
+} <span class="tk-k">catch</span> (RequestsException <span class="tk-n">$e</span>) {
+    <span class="tk-k">echo</span> <span class="tk-s">"请求失败: "</span>, <span class="tk-n">$e</span>-&gt;<span class="tk-f">getMessage</span>();
+}</code></pre></div>
+      <p>与 <code>Coroutine</code> 并发（阻塞点释放 VM 锁，4 个请求同时进行）：</p>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>concurrent.php</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-n">$handles</span> = [];
+<span class="tk-k">foreach</span> ([<span class="tk-s">"https://a.example/"</span>, <span class="tk-s">"https://b.example/"</span>, <span class="tk-s">"https://c.example/"</span>] <span class="tk-k">as</span> <span class="tk-n">$url</span>) {
+    <span class="tk-n">$handles</span>[] = <span class="tk-f">Coroutine::run</span>(<span class="tk-k">fn</span>() =&gt; <span class="tk-f">Requests::get</span>(<span class="tk-n">$url</span>)-&gt;status);
+}
+<span class="tk-f">print_r</span>(<span class="tk-f">Coroutine::all</span>(<span class="tk-n">$handles</span>));</code></pre></div>
+
+      <h3 id="requests-notes">注意事项<a class="anchor" href="#requests-notes" aria-label="链接到本节">#</a></h3>
+      <div class="callout"><span class="ic">说明</span><p>与 requests 一致，<strong>HTTP 4xx/5xx 不抛异常</strong>，用 <code>$r-&gt;ok</code> 或 <code>raiseForStatus()</code> 判断；只有网络错误、超时、非法 URL 才抛 <code>RequestsException</code>。URL 必须带 <code>http://</code> 或 <code>https://</code>（或配合 <code>base_url</code>）。</p></div>
+      <ul>
+        <li><strong>Cookie</strong> 由 Go 的 <code>net/http/cookiejar</code> 按域名/路径管理：静态调用每次请求独立 Cookie 罐，实例调用（会话）才持久化。</li>
+        <li><strong>连接池</strong>：传输层按 <code>verify</code> + <code>proxy</code> 复用 <code>http.Transport</code>；根证书使用系统证书库。</li>
+        <li><strong>多 VM 模式</strong>：每个 worker 各有自己的会话与连接池，跨 worker 不共享 Cookie。</li>
+        <li>旧的 <code>file_get_contents("http://...")</code> 仍然可用（只支持 GET，响应头写入 <code>$http_response_header</code>）；新代码建议统一用 <code>Requests</code>。</li>
+      </ul>
 
       <!-- ======================= 运行时 ======================= -->
       <h2 id="http-globals"><span class="no">09</span>服务器里的全局变量与输出<a class="anchor" href="#http-globals" aria-label="链接到本节">#</a></h2>
@@ -584,6 +688,7 @@ PHPC_WORKERS=4 phpc serve serve_script.php</code></pre></div>
         <li><code>password_hash</code> 使用 phpc 自定义格式（<code>$phpc$</code> + SHA-256），不能与 PHP 官方的 bcrypt 哈希互换校验。</li>
         <li><code>hash_hmac</code> 在 phpc 中退化为普通 <code>hash</code>（未实现带密钥的 HMAC 混淆）。</li>
         <li>PDO 仅支持 <code>mysql:</code> 与 <code>sqlite:</code> 驱动；结果集会缓冲到内存。</li>
+        <li>内置 HTTP 客户端 <code>Requests</code> 为 phpc 扩展类（PHP 本身没有）；旧的 <code>file_get_contents("http://...")</code> 仍可用但只支持 GET。</li>
         <li>服务器是单进程模型，无跨进程隔离；对外暴露请前置 Nginx/Caddy 负责 TLS 与限流。</li>
       </ul>
 

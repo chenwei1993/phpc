@@ -886,6 +886,7 @@ func (vm *VM) registerBuiltinClasses() {
 	makeExceptionClass("UnhandledMatchError", "Error")
 	makeExceptionClass("ParseError", "Error")
 	makeExceptionClass("PDOException", "Exception")
+	makeExceptionClass("RequestsException", "Exception")
 
 	// stdClass
 	std := &Class{Name: "stdClass", Methods: map[string]*Method{}, StaticProps: map[string]*Cell{}, Consts: map[string]any{}, Builtin: true}

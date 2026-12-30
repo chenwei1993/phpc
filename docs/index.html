@@ -296,7 +296,7 @@ footer .wrap{display:flex; flex-wrap:wrap; align-items:center; justify-content:s
         <div class="hero-meta" data-enter="2">
           <span><b>Go 1.21+</b> · 单文件可执行</span>
           <span><b>MIT</b> 许可</span>
-          <span><b>2.2 万行</b> Go 代码</span>
+          <span><b>2.3 万行</b> Go 代码</span>
         </div>
       </div>
 
@@ -323,7 +323,7 @@ footer .wrap{display:flex; flex-wrap:wrap; align-items:center; justify-content:s
   <!-- 数据带 -->
   <section class="stats" aria-label="项目数据">
     <div class="wrap">
-      <div class="stat" data-reveal><b><span>2.2</span> 万行</b><small>纯 Go，无 cgo 依赖</small></div>
+      <div class="stat" data-reveal><b><span>2.3</span> 万行</b><small>纯 Go，无 cgo 依赖</small></div>
       <div class="stat" data-reveal><b><span>~200</span> 个</b><small>内置函数</small></div>
       <div class="stat" data-reveal><b><span>61.7k</span> req/s</b><small>HTTP 简单回显吞吐</small></div>
       <div class="stat" data-reveal><b><span>4</span> 个</b><small>协作并发与多 VM 能力</small></div>
@@ -410,9 +410,16 @@ footer .wrap{display:flex; flex-wrap:wrap; align-items:center; justify-content:s
           <p>基于 <code>database/sql</code> 的 <code>PDO</code> / <code>PDOStatement</code>，支持预处理的位置参数与命名参数、事务、多种 fetch 模式。</p>
         </div>
         <div class="cell span2" data-reveal>
+          <span class="glyph">:: Requests</span>
+          <h3>HTTP 客户端</h3>
+          <p>参考 Python requests：<code>get/post/put/patch/delete</code>、JSON 与文件上传、会话 Cookie、重定向、超时、Basic 认证。</p>
+          <div class="mini"><b>$r</b> = <b>Requests::post</b>(<span style="color:#c8f751">"https://api.example.com/users"</span>, [<span style="color:#c8f751">"json"</span> =&gt; [<span style="color:#c8f751">"name"</span> =&gt; <span style="color:#c8f751">"张三"</span>]]);<br><b>echo</b> <b>$r</b>-&gt;status, <b>$r</b>-&gt;<b>json</b>()[<span style="color:#c8f751">"id"</span>];</div>
+        </div>
+        <div class="cell span6" data-reveal>
           <span class="glyph">:: AOT</span>
-          <h3>AOT 原型</h3>
-          <p>类型推断后将标量子集编译为原生 Go 代码，数值、递归、字符串拼接场景比 PHP 8.2 快 4 到 11 倍。</p>
+          <h3>AOT 原型：标量子集编译为原生 Go</h3>
+          <p>类型推断后将标量 PHP 编译为强类型 Go 源码，再由 <code>go build</code> 产出原生可执行文件；数值、递归、字符串拼接场景比 PHP 8.2 快 4 到 11 倍。数组、对象、闭包等 P0 不支持的代码会明确报错，不会生成错误代码。</p>
+          <div class="mini"><b>$</b> ./phpc.exe aot bench/11_loop_heavy.php -o out/loop.exe<br><b>$</b> ./out/loop.exe    <span style="color:#7e899b"># 11.4ms（PHP 8.2: 124.9ms）</span></div>
         </div>
         <div class="cell span6" data-reveal>
           <span class="glyph">:: 生产化加固</span>
@@ -437,7 +444,7 @@ footer .wrap{display:flex; flex-wrap:wrap; align-items:center; justify-content:s
     <div class="wrap">
       <div class="sec-head" data-reveal>
         <span class="eyebrow">示例</span>
-        <h2>四段代码，看看它能做什么。</h2>
+        <h2>五段代码，看看它能做什么。</h2>
         <p>全部是合法 PHP 语法，没有注解、没有关键字扩展。点切换标签，右侧是对应的终端输出。</p>
       </div>
 
@@ -446,6 +453,7 @@ footer .wrap{display:flex; flex-wrap:wrap; align-items:center; justify-content:s
           <div class="tabs" role="tablist" aria-label="示例代码">
             <button class="tab" role="tab" id="tab-http" aria-controls="code-http" aria-selected="true" data-tab="http">HTTP 服务</button>
             <button class="tab" role="tab" id="tab-co" aria-controls="code-co" aria-selected="false" data-tab="co">协程</button>
+            <button class="tab" role="tab" id="tab-req" aria-controls="code-req" aria-selected="false" data-tab="req">Requests</button>
             <button class="tab" role="tab" id="tab-pdo" aria-controls="code-pdo" aria-selected="false" data-tab="pdo">PDO</button>
             <button class="tab" role="tab" id="tab-mv" aria-controls="code-mv" aria-selected="false" data-tab="mv">多 VM</button>
           </div>
@@ -479,6 +487,19 @@ footer .wrap{display:flex; flex-wrap:wrap; align-items:center; justify-content:s
 <span class="m">// 两个请求并发等待，而不是串行</span>
 <span class="k">echo</span> <span class="fn">Coroutine::await</span>(<span class="k">$a</span>), <span class="s">"\n"</span>;
 <span class="k">echo</span> <span class="fn">Coroutine::await</span>(<span class="k">$b</span>), <span class="s">"\n"</span>;</code></pre>
+            </div>
+
+            <div class="code" id="code-req" role="tabpanel" aria-labelledby="tab-req">
+<pre><code><span class="k">&lt;?php</span>
+<span class="k">$s</span> = <span class="k">new</span> <span class="fn">Requests</span>([<span class="s">"headers"</span> =&gt; [<span class="s">"X-Token"</span> =&gt; <span class="s">"abc"</span>]]);
+<span class="k">$r</span> = <span class="k">$s</span>-&gt;<span class="fn">post</span>(<span class="s">"https://api.example.com/users"</span>, [
+    <span class="s">"json"</span> =&gt; [<span class="s">"name"</span> =&gt; <span class="s">"张三"</span>, <span class="s">"age"</span> =&gt; <span class="n">30</span>],
+]);
+<span class="k">echo</span> <span class="k">$r</span>-&gt;<span class="fn">status</span>, <span class="s">" "</span>, <span class="k">$r</span>-&gt;ok ? <span class="s">"ok"</span> : <span class="s">"fail"</span>, <span class="s">"\n"</span>;
+<span class="k">$data</span> = <span class="k">$r</span>-&gt;<span class="fn">json</span>();   <span class="m">// 解析 JSON 为关联数组</span>
+<span class="k">$r</span> = <span class="k">$s</span>-&gt;<span class="fn">get</span>(<span class="s">"https://api.example.com/users"</span>, [
+    <span class="s">"params"</span> =&gt; [<span class="s">"page"</span> =&gt; <span class="n">2</span>],
+]);</code></pre>
             </div>
 
             <div class="code" id="code-pdo" role="tabpanel" aria-labelledby="tab-pdo">
@@ -691,6 +712,17 @@ footer .wrap{display:flex; flex-wrap:wrap; align-items:center; justify-content:s
         ['d', '', '# 串行需要约 0.8s']
       ]
     },
+    req: {
+      title: 'bash · requests',
+      lines: [
+        ['p', '$ ', 'phpc run requests.php'],
+        ['o', '', '201 ok'],
+        ['o', '', '{"id":42,"name":"张三"}'],
+        [],
+        ['d', '', '# 会话自动保存 Cookie 与 X-Token 请求头'],
+        ['d', '', '# 支持 get / post / put / patch / delete / head / options']
+      ]
+    },
     pdo: {
       title: 'bash · pdo',
       lines: [
@@ -767,6 +799,7 @@ footer .wrap{display:flex; flex-wrap:wrap; align-items:center; justify-content:s
     }
     return n;
   }
+  // 示例短输出（少于 160 字符）用打字机动画，长输出直接显示
 
   // 文本量超过 726 字符时自动跳过打字动画，直接显示完整结果（避免等待过久）
   function typeOut(key) {

@@ -297,6 +297,7 @@ func New(prog *bytecode.Program) *VM {
 	vm.registerTcpServerClass()
 	vm.registerUdpServerClass()
 	vm.registerPDOClasses()
+	vm.registerRequestsClass()
 	vm.registerProgram()
 	vm.initSuperglobals()
 	activeVM.Store(vm)

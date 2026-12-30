@@ -229,7 +229,7 @@ go build -o phpc.exe .
 
 ## 内置网络服务器
 
-三个内置类，API 全部是普通 PHP 语法。**并发模型**：Go 监听循环每收到一个请求/连接/数据包就起一个 goroutine，获取 VM 锁后调用 PHP 回调；回调里的 `sleep`、`file_get_contents`、`Coroutine::await` 等阻塞操作会释放锁，让其他请求/连接继续处理（与 Swoole 单 worker 类似的协作式并发）。
+三个内置类，API 全部是普通 PHP 语法。**并发模型**：Go 监听循环每收到一个请求/连接/数据包就起一个 goroutine，获取 VM 锁后调用 PHP 回调；回调里的 `sleep`、`file_get_contents`、`Requests::get`、`Coroutine::await` 等阻塞操作会释放锁，让其他请求/连接继续处理（与 Swoole 单 worker 类似的协作式并发）。
 
 ### HTTP 服务器 `HttpServer`
 
@@ -408,6 +408,79 @@ $pdo->close();               // 可选：显式关闭（也可不调用，脚本
 - `quote()`：SQLite 用 `''` 转义，MySQL 用 `\'` 转义。
 - 原生 `bindParam` 按当前值绑定（拿不到 PHP 变量引用单元，等价于 `bindValue`）。
 - 出错时默认抛 `PDOException`（`ERRMODE_EXCEPTION` 为默认行为）。
+
+### HTTP 客户端 Requests（参考 Python requests）
+
+内置类 `Requests` / `RequestsResponse` / `RequestsException`，用于在脚本里发 HTTP 请求（取代只能 GET 的 `file_get_contents`）。网络 I/O 期间释放 VM 锁，**在 `Coroutine` 与 `HttpServer` 回调里可并发执行**。
+
+```php
+<?php
+// 1) 静态调用：每次请求独立 Cookie
+$r = Requests::get("https://api.example.com/users", ["params" => ["page" => 2]]);
+echo $r->status, " ", $r->ok ? "ok" : "fail", "\n";
+$users = $r->json();                       // 解析 JSON 为关联数组（默认），$r->json(false) 返回对象
+
+// 2) 会话：Cookie 自动保存，选项（headers/timeout/auth/...）作为默认值合并进每次请求
+$s = new Requests(["headers" => ["X-Token" => "abc"], "timeout" => 10]);
+$s->post("https://api.example.com/login", ["json" => ["user" => "bob", "pass" => "p@ss"]]);
+$r = $s->get("https://api.example.com/me");  // 自动带 Cookie 与 X-Token
+echo $r->status, " ", $r->header("content-type"), "\n";
+```
+
+**全部请求方法**（静态 `Requests::get(...)` 或实例 `$s->get(...)` 均可）：
+
+| 方法 | 说明 |
+|---|---|
+| `get($url, $options)` / `post` / `put` / `patch` / `delete` / `head` / `options` | 常用方法；`$options` 可省略 |
+| `request($method, $url, $options)` | 任意方法 |
+| `download($url, $save_to, $options)` | GET 并把响应体写入文件，返回响应对象 |
+| `setHeader($name, $value)` / `setOption($name, $value)` | 会话方法：设置默认请求头 / 默认选项（返回 `$this`） |
+| `clearCookies()` | 会话方法：清空 Cookie |
+
+**请求选项 `$options`**（键名不区分大小写；会话默认选项会被合并，`headers`/`cookies` 按键合并，其余被本次覆盖）：
+
+| 选项 | 类型 | 说明 |
+|---|---|---|
+| `params`（别名 `query`） | array | 追加到 URL 查询串，支持嵌套数组 `a[b]=1` |
+| `data`（别名 `form`/`body`） | array \| string | 数组 → `application/x-www-form-urlencoded`；字符串 → 原始请求体 |
+| `json` | mixed | 以 JSON 序列化为请求体，并设置 `Content-Type: application/json` |
+| `files` | array | `multipart/form-data` 文件上传：`["field" => "路径"]` 或 `["field" => ["path" => ..., "filename" => ..., "type" => ...]]` 或 `["field" => ["content" => "...", "filename" => "..."]]`；可与 `data` 表单字段一起用 |
+| `headers` | array | 请求头；值为数组时发送多行同名头；`Host` 设置到 `req.Host` |
+| `cookies` | array | 附加到本次请求的 Cookie |
+| `auth` | array \| string | Basic 认证：`["user", "pass"]` 或 `"user:pass"`；也可自行在 `headers` 里写 `Authorization` |
+| `timeout` | float | 总超时秒数（含连接与读取），默认 30；超时抛 `RequestsException`；`0` 表示不限 |
+| `allow_redirects`（别名 `follow_redirects`） | bool | 是否跟随重定向，默认 `true` |
+| `max_redirects` | int | 最大重定向次数，默认 10，超出抛异常 |
+| `verify` | bool | 是否校验 TLS 证书，默认 `true`；`false` 跳过（仅用于自签名测试环境） |
+| `proxy` | string | 代理地址，如 `"http://127.0.0.1:7890"`；不设则使用环境变量代理 |
+| `user_agent` | string | 默认 `phpc-Requests/0.1`（也可用 `headers` 的 `User-Agent` 覆盖） |
+| `referer` / `content_type` | string | 快捷设置 `Referer` / `Content-Type`（请求头里已有则不覆盖） |
+| `base_url` | string | 当 `$url` 不含 `://` 时自动拼在前面（如 `$s->get("/me")`） |
+
+**`RequestsResponse` 对象**（可直接读属性，也有 `get*` 别名方法）：
+
+| 成员 | 说明 |
+|---|---|
+| `$r->status` | 状态码（int）；`$r->getStatusCode()` |
+| `$r->ok` | 是否 `< 400`（bool） |
+| `$r->reason` | 状态短语（`"OK"` / `"Not Found"`） |
+| `$r->url` | 最终 URL（跟随重定向后） |
+| `$r->body` / `$r->text` / `$r->text()` | 响应体字符串 |
+| `$r->headers` | 响应头数组（键小写；多值用 `", "` 连接）；`$r->header("content-type", $default = null)` |
+| `$r->cookies` | 响应的 `Set-Cookie`：`["name" => "value"]` |
+| `$r->elapsed` | 请求耗时（秒，float） |
+| `$r->json($assoc = true)` | 解析 JSON 响应（默认关联数组，`false` 返回对象）；非法 JSON 抛 `RequestsException` |
+| `$r->raiseForStatus()` | 状态码 ≥ 400 时抛 `RequestsException` |
+| `$r->save($path)` | 把响应体写入文件，返回写入字节数 |
+
+**注意：**
+
+- 与 requests 一致，**HTTP 4xx/5xx 不抛异常**，通过 `$r->ok` 或 `raiseForStatus()` 判断；只有网络错误、超时、非法 URL 才抛 `RequestsException`。
+- 必须带 `http://` 或 `https://`（或配合 `base_url`），否则抛 `RequestsException: invalid URL`。
+- Cookie 通过 Go 的 `net/http/cookiejar` 按域名/路径自动管理；静态调用每次请求用独立 Cookie 罐，实例调用才持久化。
+- 传输层按 `verify` + `proxy` 复用 `http.Transport` 连接池；根证书使用系统证书库（Windows 下自动使用系统证书）。
+- 多 VM 模式下每个 worker 各有自己的会话/连接池；跨 worker 不共享 Cookie。
+- `HttpServer` 回调里调用 `Requests::get` 访问外部接口是安全的（阻塞时释放 VM 锁，其他请求继续处理）。
 
 ## 限制
 
