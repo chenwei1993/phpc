@@ -1,0 +1,797 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文档 · phpc</title>
+<meta name="description" content="phpc 官方文档：安装、内置类 HttpServer / TcpServer / UdpServer / Coroutine / PDO、运行时 API、完整内置函数参考。">
+<meta name="theme-color" content="#0b0e13">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c8f751'/%3E%3Ctext x='32' y='45' font-family='monospace' font-size='38' font-weight='700' text-anchor='middle' fill='%230b0e13'%3Ep%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<a class="skip" href="#doc">跳到正文</a>
+
+<header class="nav">
+  <div class="in">
+    <a class="brand" href="../index.html" aria-label="phpc 首页"><span class="brand-mark">p</span>phpc<span class="brand-tag">文档</span></a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="index.html" class="on" aria-current="page">文档</a>
+      <a href="https://github.com/chenwei1993/phpc" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <span class="nav-spacer"></span>
+    <div class="nav-search">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>
+      <input id="q" type="search" placeholder="搜索文档…  /" aria-label="搜索文档" autocomplete="off">
+    </div>
+    <a class="nav-btn" href="https://github.com/chenwei1993/phpc" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+    <button class="menu-btn" id="menu" type="button" aria-expanded="false" aria-controls="side">目录</button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="side" id="side" aria-label="文档目录">
+    <div class="side-group">开始</div>
+    <a href="#intro">简介与安装</a>
+    <a href="#cli">命令行工具</a>
+    <a href="#language">语言特性一览</a>
+    <div class="side-group">内置类</div>
+    <a href="#http">HttpServer <span class="tag a">HTTP</span></a>
+    <a href="#tcp">TcpServer / TcpConn</a>
+    <a href="#udp">UdpServer</a>
+    <a href="#coroutine">Coroutine <span class="tag a">协程</span></a>
+    <a href="#pdo">PDO <span class="tag a">数据库</span></a>
+    <div class="side-group">运行时</div>
+    <a href="#http-client">发起 HTTP 请求</a>
+    <a href="#http-globals">服务器全局变量</a>
+    <a href="#exceptions">异常与错误</a>
+    <a href="#multivm">多 VM 与全局状态</a>
+    <div class="side-group">参考</div>
+    <a href="#functions">内置函数参考 <span class="tag a">403</span></a>
+    <a href="#constants">常量</a>
+    <a href="#limits">限制与差异</a>
+  </aside>
+
+  <main class="content" id="doc">
+    <article class="doc">
+      <div class="crumb"><a href="../index.html">首页</a><span>/</span>文档</div>
+      <h1 id="top"><span class="sub">PHPC · DOCUMENTATION</span>phpc 文档</h1>
+      <p class="lead">phpc 是一个用 Go 实现的 PHP 子集编译器与虚拟机。这份文档说明怎么安装、命令行怎么用、每个内置类的方法与参数、服务器运行时行为，并附全部内置函数的速查参考。</p>
+      <div class="cards">
+        <a class="card" href="#http"><i>:: 内置类</i><b>HttpServer</b><span>生产可用的 HTTP 服务器：超时、日志、panic 恢复、优雅关闭、多 VM 多核并行。</span></a>
+        <a class="card" href="#coroutine"><i>:: 运行时</i><b>Coroutine 协程</b><span>普通 PHP 语法实现异步：run / await / all / allSettled / race / isDone。</span></a>
+        <a class="card" href="#pdo"><i>:: 数据库</i><b>PDO + MySQL / SQLite</b><span>预处理语句、命名参数、事务、fetch 模式与异常。</span></a>
+        <a class="card" href="#functions"><i>:: 参考</i><b>403 个内置函数</b><span>按分类浏览、搜索、复制签名与示例。</span></a>
+      </div>
+
+      <!-- ======================= 开始 ======================= -->
+      <h2 id="intro"><span class="no">00</span>简介与安装<a class="anchor" href="#intro" aria-label="链接到本节">#</a></h2>
+      <p>phpc 把 PHP 源码编译成字节码（<code>bytecode.Program</code>，gob 可序列化），再由 Go 写的栈式虚拟机执行。它不依赖 PHP 运行时、不需要 cgo，构建产物是一个单文件可执行程序。</p>
+      <div class="code">
+        <div class="bar"><span class="barfile"><i></i>bash · 安装</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-c"># 需要 Go 1.21 或更高版本</span>
+<span class="tk-f">git</span> clone https://github.com/chenwei1993/phpc.git
+<span class="tk-k">cd</span> phpc
+<span class="tk-f">go</span> build -o phpc.exe .
+
+<span class="tk-c"># 验证</span>
+./phpc.exe version
+<span class="tk-c"># phpc 0.1.0 (PHP 8 subset compiler, Go)</span></code></pre>
+      </div>
+      <p>目录结构：<code>lexer/</code> 词法、<code>parser/</code> 语法、<code>ast/</code> 抽象语法树、<code>bytecode/</code> 字节码、<code>compiler/</code> 编译、<code>value/</code> 值类型、<code>vm/</code> 虚拟机（含内置类与函数）、<code>aot/</code> AOT 后端、<code>tests/</code> 测试、<code>testdata/</code> 示例脚本。</p>
+
+      <h2 id="cli"><span class="no">01</span>命令行工具<a class="anchor" href="#cli" aria-label="链接到本节">#</a></h2>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>命令</th><th>用途</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr><td><code>phpc run &lt;script&gt;</code></td><td>编译并直接执行脚本，后续参数进入 <code>$argv</code></td><td><code>phpc run app.php --name=x</code></td></tr>
+          <tr><td><code>phpc build &lt;script&gt; [-o out]</code></td><td>生成独立可执行文件（字节码追加到 phpc 副本末尾）</td><td><code>phpc build app.php -o out/app.exe</code></td></tr>
+          <tr><td><code>phpc compile &lt;script&gt; [-o out]</code></td><td>只输出字节码文件 <code>.phpc</code></td><td><code>phpc compile app.php -o app.phpc</code></td></tr>
+          <tr><td><code>phpc disasm &lt;file&gt;</code></td><td>反汇编查看字节码</td><td><code>phpc disasm app.php</code></td></tr>
+          <tr><td><code>phpc serve &lt;script&gt; [addr]</code></td><td>以内置 HTTP 服务器运行脚本（<code>handleRequest($req)</code>）</td><td><code>phpc serve app.php 127.0.0.1:8080</code></td></tr>
+          <tr><td><code>phpc aot &lt;script&gt; [-o out]</code></td><td>AOT 编译为原生 Go 可执行文件（P0 标量子集）</td><td><code>phpc aot bench/11_loop_heavy.php -o out/loop.exe</code></td></tr>
+          <tr><td><code>phpc aot-gen &lt;script&gt; [-o out.go]</code></td><td>只生成 AOT 中间 Go 源码</td><td><code>phpc aot-gen app.php</code></td></tr>
+          <tr><td><code>phpc version</code></td><td>显示版本</td><td></td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><span class="ic">NOTE</span><p><code>phpc build</code> 生成的独立程序运行时检测自身末尾的魔数 <code>PHPCBC01</code>，有则直接执行内嵌字节码，无需携带 <code>phpc.exe</code>。</p></div>
+
+      <h2 id="language"><span class="no">02</span>语言特性一览<a class="anchor" href="#language" aria-label="链接到本节">#</a></h2>
+      <p>完整列表见 <a href="https://github.com/chenwei1993/phpc/blob/main/README.md">README</a>，这里给出最常用的部分：</p>
+      <ul>
+        <li><strong>基础</strong>：变量、常量、全部算术/比较/逻辑/位运算符、三元与 <code>?:</code>、<code>??</code>、类型转换、字符串插值（<code>$x</code>、<code>{$x}</code>、<code>$a[i]</code>、<code>$o-&gt;p</code>）、heredoc/nowdoc。</li>
+        <li><strong>流程控制</strong>：<code>if/elseif/else</code>、<code>while</code>、<code>do...while</code>、<code>for</code>、<code>foreach</code>（按值与按引用）、<code>switch</code>（含贯穿）、<code>break/continue</code>（支持层级）、<code>match</code>、替代语法 <code>if (...): ... endif;</code>。</li>
+        <li><strong>函数</strong>：具名函数、递归、默认参数、引用参数 <code>&amp;$x</code>、可变参数 <code>...$args</code>、匿名函数 <code>function () use (...)</code>、箭头函数 <code>fn() =&gt;</code>、递归闭包、可变函数 <code>$f()</code>。</li>
+        <li><strong>数组</strong>：字面量、<code>=&gt;</code>、追加 <code>$a[]</code>、解构 <code>[$a, $b] = ...</code>、值语义（写时复制）、引用遍历 <code>foreach ($a as &amp;$v)</code>。</li>
+        <li><strong>面向对象</strong>：类、继承、<code>abstract/final</code>、接口、trait、可见性、静态属性/方法、类常量、<code>self::</code>/<code>static::</code>/<code>parent::</code>、<code>instanceof</code>、魔术方法 <code>__construct/__get/__set/__toString/__call/__callStatic/__invoke</code>、<code>clone</code>、<code>Class::class</code>。</li>
+        <li><strong>异常</strong>：<code>try/catch/finally</code>、多个 catch 分支、异常继承层次、跨函数传播、未捕获异常输出并退出码 255。</li>
+        <li><strong>其他</strong>：<code>global</code>、<code>static</code> 变量、引用赋值 <code>$a = &amp;$b</code>、变量变量 <code>$$name</code>、<code>isset/empty/unset</code>、nullsafe <code>?&gt;</code>、<code>define()/defined()/constant()</code>、include/require（编译期静态路径或运行时动态编译）。</li>
+      </ul>
+      <p>一个完整示例，展示闭包、类与异常：</p>
+      <div class="code">
+        <div class="bar"><span class="barfile"><i></i>demo.php</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-k">&lt;?php</span>
+<span class="tk-k">class</span> Counter {
+    <span class="tk-k">private int</span> <span class="tk-n">$n</span> = <span class="tk-n">0</span>;
+    <span class="tk-k">public function</span> <span class="tk-f">inc</span>(<span class="tk-k">int</span> <span class="tk-n">$by</span> = <span class="tk-n">1</span>): <span class="tk-k">int</span> { <span class="tk-k">return</span> <span class="tk-n">$this</span>-&gt;n += <span class="tk-n">$by</span>; }
+}
+<span class="tk-n">$c</span> = <span class="tk-k">new</span> Counter();
+<span class="tk-n">$double</span> = <span class="tk-k">fn</span>(<span class="tk-n">$x</span>) =&gt; <span class="tk-n">$x</span> * <span class="tk-n">2</span>;
+<span class="tk-k">echo</span> <span class="tk-n">$double</span>(<span class="tk-n">$c</span>-&gt;<span class="tk-f">inc</span>(<span class="tk-n">3</span>)), <span class="tk-s">"\n"</span>;   <span class="tk-c">// 6</span></code></pre>
+      </div>
+
+      <!-- ======================= HttpServer ======================= -->
+      <h2 id="http"><span class="no">03</span>HttpServer<a class="anchor" href="#http" aria-label="链接到本节">#</a></h2>
+      <p><code>HttpServer</code> 是内置的 HTTP/1.1 服务器。它基于 Go 的 <code>net/http</code>，每来一个请求就起一个 goroutine：读取请求体、获取 VM 锁、调用你的 PHP 回调、把返回值写成响应。回调里的 <code>sleep</code>、<code>file_get_contents</code>、<code>Coroutine::await</code> 等阻塞点会释放 VM 锁，让同一 VM 的其他请求继续运行。</p>
+
+      <h3 id="http-quick">最小示例<a class="anchor" href="#http-quick" aria-label="链接到本节">#</a></h3>
+      <div class="code">
+        <div class="bar"><span class="barfile"><i></i>server.php</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-k">&lt;?php</span>
+<span class="tk-n">$server</span> = <span class="tk-k">new</span> HttpServer(<span class="tk-s">"127.0.0.1:8080"</span>);
+<span class="tk-n">$server</span>-&gt;<span class="tk-f">onRequest</span>(<span class="tk-k">function</span> (<span class="tk-n">$req</span>) {
+    <span class="tk-n">$name</span> = <span class="tk-n">$req</span>[<span class="tk-s">"query"</span>][<span class="tk-s">"name"</span>] ?? <span class="tk-s">"world"</span>;
+    <span class="tk-k">if</span> (<span class="tk-n">$req</span>[<span class="tk-s">"path"</span>] === <span class="tk-s">"/json"</span>) {
+        <span class="tk-k">return</span> [
+            <span class="tk-s">"status"</span>  =&gt; <span class="tk-n">200</span>,
+            <span class="tk-s">"headers"</span> =&gt; [<span class="tk-s">"Content-Type"</span> =&gt; <span class="tk-s">"application/json"</span>],
+            <span class="tk-s">"body"</span>    =&gt; <span class="tk-f">json_encode</span>([<span class="tk-s">"hello"</span> =&gt; <span class="tk-n">$name</span>]),
+        ];
+    }
+    <span class="tk-k">return</span> <span class="tk-s">"hello $name"</span>;      <span class="tk-c">// 字符串 -&gt; 200 text/html</span>
+});
+<span class="tk-n">$server</span>-&gt;<span class="tk-f">start</span>();                <span class="tk-c">// 阻塞运行；listen() 只绑定不阻塞</span></code></pre>
+      </div>
+
+      <h3 id="http-ctor">构造函数与选项<a class="anchor" href="#http-ctor" aria-label="链接到本节">#</a></h3>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>签名</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-k">public</span> HttpServer::<span class="tk-f">__construct</span>(<span class="tk-k">string</span> <span class="tk-n">$addr</span> = <span class="tk-s">"127.0.0.1:8080"</span>, <span class="tk-k">array</span> <span class="tk-n">$options</span> = [])</code></pre></div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>选项</th><th>类型</th><th>默认</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>workers</code></td><td>int</td><td>1</td><td>多 VM worker 数，&gt;1 时自动启用多 VM 池（等效 <code>--workers N</code>）</td></tr>
+          <tr><td><code>timeout</code></td><td>int（毫秒）</td><td>30000</td><td>单次 handler 执行超时，超时返回 500 并记录日志</td></tr>
+          <tr><td><code>access_log</code></td><td>bool</td><td>false</td><td>是否输出访问日志（写到标准错误）</td></tr>
+        </tbody>
+      </table></div>
+      <p>监听地址 <code>127.0.0.1:0</code> 表示让系统分配空闲端口，之后用 <code>$server-&gt;addr()</code> 获取实际地址。地址也可以是 <code>:8080</code> 或 <code>0.0.0.0:8080</code>。</p>
+
+      <h3 id="http-req">请求数组 <code>$req</code><a class="anchor" href="#http-req" aria-label="链接到本节">#</a></h3>
+      <p>回调接收一个关联数组，字段固定如下：</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>键</th><th>类型</th><th>说明</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr><td><code>method</code></td><td>string</td><td>HTTP 方法</td><td><code>"GET"</code></td></tr>
+          <tr><td><code>uri</code></td><td>string</td><td>原始请求目标（含查询串）</td><td><code>"/hello?name=x"</code></td></tr>
+          <tr><td><code>path</code></td><td>string</td><td>URL 路径（不含查询串）</td><td><code>"/hello"</code></td></tr>
+          <tr><td><code>query</code></td><td>array</td><td>解析后的查询参数，键已 URL 解码</td><td><code>["name" =&gt; "x"]</code></td></tr>
+          <tr><td><code>headers</code></td><td>array</td><td>请求头，键统一小写</td><td><code>["content-type" =&gt; "application/json"]</code></td></tr>
+          <tr><td><code>body</code></td><td>string</td><td>请求体原文（最多读取 64MB）</td><td><code>'{"a":1}'</code></td></tr>
+          <tr><td><code>remote</code></td><td>string</td><td>客户端地址</td><td><code>"127.0.0.1:54321"</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>处理 POST JSON 的典型写法：</p>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>post.php</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-k">if</span> (<span class="tk-n">$req</span>[<span class="tk-s">"method"</span>] === <span class="tk-s">"POST"</span>) {
+    <span class="tk-n">$data</span> = <span class="tk-f">json_decode</span>(<span class="tk-n">$req</span>[<span class="tk-s">"body"</span>], <span class="tk-k">true</span>);
+    <span class="tk-k">return</span> [<span class="tk-s">"status"</span> =&gt; <span class="tk-n">201</span>, <span class="tk-s">"body"</span> =&gt; <span class="tk-f">json_encode</span>([<span class="tk-s">"received"</span> =&gt; <span class="tk-n">$data</span>])];
+}</code></pre></div>
+
+      <h3 id="http-resp">返回值与响应<a class="anchor" href="#http-resp" aria-label="链接到本节">#</a></h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>返回值</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>字符串</td><td>200，<code>Content-Type: text/html; charset=utf-8</code>，body 为字符串</td></tr>
+          <tr><td>数组 <code>["status" =&gt; 200, "headers" =&gt; [...], "body" =&gt; "..."]</code></td><td>按字段自定义；只写 <code>body</code> 时状态码 200</td></tr>
+          <tr><td><code>null</code> 或其他标量</td><td>200 空响应 / 转为字符串</td></tr>
+          <tr><td>回调抛异常</td><td>500，body 为 <code>Internal Server Error: 异常信息</code>，同时写日志</td></tr>
+        </tbody>
+      </table></div>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>response.php</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-c">// 自定义状态码 + 响应头 + JSON body</span>
+<span class="tk-k">return</span> [
+    <span class="tk-s">"status"</span>  =&gt; <span class="tk-n">404</span>,
+    <span class="tk-s">"headers"</span> =&gt; [<span class="tk-s">"Content-Type"</span> =&gt; <span class="tk-s">"application/json; charset=utf-8"</span>],
+    <span class="tk-s">"body"</span>    =&gt; <span class="tk-f">json_encode</span>([<span class="tk-s">"error"</span> =&gt; <span class="tk-s">"not found"</span>]),
+];</code></pre></div>
+
+      <h3 id="http-methods">方法一览<a class="anchor" href="#http-methods" aria-label="链接到本节">#</a></h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>方法</th><th>返回</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>onRequest(callable $handler)</code></td><td><code>$this</code></td><td>设置请求回调，可链式调用</td></tr>
+          <tr><td><code>listen()</code></td><td><code>$this</code></td><td>绑定端口并开始接收（不阻塞）；若 <code>workers &gt; 1</code> 会创建 worker 池</td></tr>
+          <tr><td><code>start()</code></td><td>void</td><td>等价于 <code>listen()</code> 后阻塞，直到 <code>stop()</code> 或进程收到退出信号</td></tr>
+          <tr><td><code>stop()</code></td><td>void</td><td>优雅停止（等待在途请求，最多 10 秒）；多 VM 模式下停止整个池</td></tr>
+          <tr><td><code>addr()</code></td><td>string</td><td>返回实际监听地址（<code>127.0.0.1:0</code> 时用于拿随机端口）</td></tr>
+          <tr><td><code>setTimeout(int $ms)</code></td><td><code>$this</code></td><td>设置 handler 超时毫秒数</td></tr>
+          <tr><td><code>setAccessLog(bool $on)</code></td><td><code>$this</code></td><td>开关访问日志</td></tr>
+          <tr><td><code>setWorkers(int $n)</code></td><td><code>$this</code></td><td>设置 worker 数（须在 <code>start()/listen()</code> 之前调用）</td></tr>
+          <tr><td><code>stats()</code></td><td>array</td><td>返回 <code>["requests" =&gt; n, "errors" =&gt; n, "active" =&gt; n, "workers" =&gt; n]</code></td></tr>
+          <tr><td><code>HttpServer::serve(string $addr, callable $handler)</code></td><td>void</td><td>静态快捷方式：创建、挂回调、start() 一步完成</td></tr>
+        </tbody>
+      </table></div>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>static.php</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-c">// 静态快捷方式</span>
+HttpServer::<span class="tk-f">serve</span>(<span class="tk-s">"127.0.0.1:8080"</span>, <span class="tk-k">function</span> (<span class="tk-n">$req</span>) {
+    <span class="tk-k">return</span> <span class="tk-s">"ok: "</span> . <span class="tk-n">$req</span>[<span class="tk-s">"path"</span>];
+});</code></pre></div>
+
+      <h3 id="http-hardening">生产化配置示例<a class="anchor" href="#http-hardening" aria-label="链接到本节">#</a></h3>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>prod.php</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-k">&lt;?php</span>
+<span class="tk-n">$server</span> = <span class="tk-k">new</span> HttpServer(<span class="tk-s">"0.0.0.0:8080"</span>, [
+    <span class="tk-s">"workers"</span>    =&gt; <span class="tk-n">4</span>,      <span class="tk-c">// 4 个独立 VM 并行</span>
+    <span class="tk-s">"timeout"</span>    =&gt; <span class="tk-n">5000</span>,   <span class="tk-c">// handler 5 秒超时</span>
+    <span class="tk-s">"access_log"</span> =&gt; <span class="tk-k">true</span>,
+]);
+<span class="tk-n">$server</span>-&gt;<span class="tk-f">onRequest</span>(<span class="tk-k">function</span> (<span class="tk-n">$req</span>) <span class="tk-k">use</span> (<span class="tk-n">$server</span>) {
+    <span class="tk-k">if</span> (<span class="tk-n">$req</span>[<span class="tk-s">"path"</span>] === <span class="tk-s">"/stats"</span>) {
+        <span class="tk-k">return</span> <span class="tk-f">json_encode</span>(<span class="tk-n">$server</span>-&gt;<span class="tk-f">stats</span>());
+    }
+    <span class="tk-k">return</span> <span class="tk-s">"ok"</span>;
+});
+<span class="tk-n">$server</span>-&gt;<span class="tk-f">start</span>();   <span class="tk-c">// 收到 SIGINT / SIGTERM 时自动优雅关闭</span></code></pre></div>
+      <p>内建保护：<code>ReadHeaderTimeout=10s</code>、<code>ReadTimeout=30s</code>、<code>WriteTimeout=60s</code>、<code>IdleTimeout=120s</code>、<code>MaxHeaderBytes=1MB</code>、请求体上限 64MB；handler 内发生 Go panic 会自动 recover、记录堆栈并返回 500，不会崩进程也不会泄漏 VM 锁。</p>
+
+      <h3 id="http-serve">phpc serve 命令与多 VM<a class="anchor" href="#http-serve" aria-label="链接到本节">#</a></h3>
+      <p><code>phpc serve</code> 有两种用法：脚本只定义 <code>handleRequest($req)</code>，或脚本自己创建 <code>HttpServer</code>。后者会以 bootstrap 模式执行顶层，得到脚本里的回调与选项。</p>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>serve_script.php</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-k">&lt;?php</span>
+<span class="tk-k">function</span> <span class="tk-f">handleRequest</span>(<span class="tk-n">$req</span>) {
+    <span class="tk-k">return</span> <span class="tk-s">"hello from phpc serve: "</span> . <span class="tk-n">$req</span>[<span class="tk-s">"path"</span>];
+}</code></pre></div>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>bash</span><button class="copy" type="button">复制</button></div>
+<pre><code>phpc serve serve_script.php 127.0.0.1:8080 --workers 4
+phpc serve serve_script.php -w 4
+phpc serve serve_script.php --workers=4
+PHPC_WORKERS=4 phpc serve serve_script.php</code></pre></div>
+      <p>多 VM 的 4 种开启方式（按优先级从高到低）：</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>方式</th><th>写法</th><th>适用场景</th></tr></thead>
+        <tbody>
+          <tr><td>命令行</td><td><code>--workers 4</code> / <code>-w 4</code> / <code>--workers=4</code></td><td><code>phpc serve</code>，覆盖脚本内设置</td></tr>
+          <tr><td>环境变量</td><td><code>PHPC_WORKERS=4</code></td><td>容器 / 部署脚本</td></tr>
+          <tr><td>构造函数</td><td><code>new HttpServer($addr, ["workers" =&gt; 4])</code></td><td>脚本内声明，<code>run</code>/<code>build</code> 也生效</td></tr>
+          <tr><td>链式方法</td><td><code>$s-&gt;setWorkers(4)</code></td><td>同上，可在 <code>start()</code> 前动态计算</td></tr>
+        </tbody>
+      </table></div>
+      <p>地址优先级：命令行显式地址 &gt; 脚本 <code>new HttpServer(addr)</code> 里的地址 &gt; 默认 <code>127.0.0.1:8080</code>。</p>
+      <div class="callout warn"><span class="ic">注意</span><p>多 VM 下请求落在哪个 worker 不确定：全局变量、类静态属性、<code>define()</code> 常量在每个 worker 中各一份，跨请求状态必须放到外部存储（文件/数据库/缓存）。顶层初始化代码会被每个 worker 各执行一次，需要幂等。</p></div>
+
+      <!-- ======================= TcpServer ======================= -->
+      <h2 id="tcp"><span class="no">04</span>TcpServer 与 TcpConn<a class="anchor" href="#tcp" aria-label="链接到本节">#</a></h2>
+      <p>原始 TCP 服务器。每个连接一个 goroutine，连接回调里可以用 <code>read/readLine/write</code> 自己写协议；也可以只用 <code>onData</code> 按块接收。</p>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>tcp.php</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-k">&lt;?php</span>
+<span class="tk-n">$tcp</span> = <span class="tk-k">new</span> TcpServer(<span class="tk-s">"127.0.0.1:9000"</span>);
+<span class="tk-n">$tcp</span>-&gt;<span class="tk-f">onConnect</span>(<span class="tk-k">function</span> (<span class="tk-n">$conn</span>) {
+    <span class="tk-k">while</span> ((<span class="tk-n">$line</span> = <span class="tk-n">$conn</span>-&gt;<span class="tk-f">readLine</span>()) !== <span class="tk-k">null</span>) {
+        <span class="tk-n">$conn</span>-&gt;<span class="tk-f">write</span>(<span class="tk-s">"echo: "</span> . <span class="tk-n">$line</span> . <span class="tk-s">"\n"</span>);
+    }
+    <span class="tk-n">$conn</span>-&gt;<span class="tk-f">close</span>();
+});
+<span class="tk-n">$tcp</span>-&gt;<span class="tk-f">start</span>();</code></pre></div>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>onData 简化模式</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-n">$tcp</span>-&gt;<span class="tk-f">onData</span>(<span class="tk-k">function</span> (<span class="tk-n">$conn</span>, <span class="tk-n">$data</span>) {
+    <span class="tk-n">$conn</span>-&gt;<span class="tk-f">write</span>(<span class="tk-f">strtoupper</span>(<span class="tk-n">$data</span>));
+});</code></pre></div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>类</th><th>方法</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="6">TcpServer</td><td><code>__construct(string $addr)</code></td><td>绑定地址，如 <code>"127.0.0.1:9000"</code></td></tr>
+          <tr><td><code>onConnect(callable $handler)</code></td><td>每来一个连接调用 <code>$handler($conn)</code></td></tr>
+          <tr><td><code>onData(callable $handler)</code></td><td>按数据块调用 <code>$handler($conn, $data)</code>（简化模式）</td></tr>
+          <tr><td><code>listen()</code> / <code>start()</code> / <code>stop()</code> / <code>addr()</code></td><td>与 HttpServer 相同语义</td></tr>
+          <tr><td><code>TcpServer::serve($addr, $handler)</code></td><td>静态快捷方式</td></tr>
+          <tr><td></td><td></td></tr>
+          <tr><td rowspan="6">TcpConn</td><td><code>read(int $n)</code></td><td>读取最多 <code>$n</code> 字节（阻塞时释放 VM 锁）</td></tr>
+          <tr><td><code>readLine()</code></td><td>读取一行到 <code>\n</code>，连接关闭返回 <code>null</code></td></tr>
+          <tr><td><code>write(string $data)</code></td><td>写入数据</td></tr>
+          <tr><td><code>close()</code></td><td>关闭连接</td></tr>
+          <tr><td><code>remoteAddr()</code></td><td>返回对端地址</td></tr>
+          <tr><td><code>isOpen()</code></td><td>连接是否仍打开</td></tr>
+        </tbody>
+      </table></div>
+
+      <!-- ======================= UdpServer ======================= -->
+      <h2 id="udp"><span class="no">05</span>UdpServer<a class="anchor" href="#udp" aria-label="链接到本节">#</a></h2>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>udp.php</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-k">&lt;?php</span>
+<span class="tk-n">$udp</span> = <span class="tk-k">new</span> UdpServer(<span class="tk-s">"127.0.0.1:9001"</span>);
+<span class="tk-n">$udp</span>-&gt;<span class="tk-f">onPacket</span>(<span class="tk-k">function</span> (<span class="tk-n">$data</span>, <span class="tk-n">$addr</span>) <span class="tk-k">use</span> (<span class="tk-n">$udp</span>) {
+    <span class="tk-n">$udp</span>-&gt;<span class="tk-f">sendTo</span>(<span class="tk-s">"reply: "</span> . <span class="tk-n">$data</span>, <span class="tk-n">$addr</span>);   <span class="tk-c">// $addr 为 "ip:port"</span>
+});
+<span class="tk-n">$udp</span>-&gt;<span class="tk-f">start</span>();</code></pre></div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>方法</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>__construct(string $addr)</code></td><td>监听 UDP 地址</td></tr>
+          <tr><td><code>onPacket(callable $handler)</code></td><td>收到数据包调用 <code>$handler($data, $addr)</code></td></tr>
+          <tr><td><code>sendTo(string $data, string $addr)</code></td><td>向指定 <code>"ip:port"</code> 回包</td></tr>
+          <tr><td><code>listen()</code> / <code>start()</code> / <code>stop()</code> / <code>addr()</code></td><td>与 HttpServer 相同语义</td></tr>
+          <tr><td><code>UdpServer::serve($addr, $handler)</code></td><td>静态快捷方式</td></tr>
+        </tbody>
+      </table></div>
+
+      <!-- ======================= Coroutine ======================= -->
+      <h2 id="coroutine"><span class="no">06</span>Coroutine 协程<a class="anchor" href="#coroutine" aria-label="链接到本节">#</a></h2>
+      <p>内置类 <code>Coroutine</code> 提供全部静态方法，写法是完全合法的 PHP，不需要关键字或注解。每个任务在独立的 Go 协程里执行；VM 用一把互斥锁保证同一时刻只有一个协程执行字节码，在 <code>sleep</code>、<code>usleep</code>、<code>file_get_contents</code> 等阻塞点会释放锁，让其他协程与 HTTP 请求继续运行。</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>方法</th><th>返回</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>Coroutine::run(callable $fn, ...$args)</code></td><td>Coroutine</td><td>在协程中执行 callable（闭包/箭头函数/函数名/<code>[$obj,'m']</code>/<code>[Class,'m']</code>），立即返回句柄</td></tr>
+          <tr><td><code>Coroutine::await($handle, ?int $timeoutMs = null)</code></td><td>mixed</td><td>等待句柄完成并返回结果；协程内异常在此抛出；超时抛 <code>RuntimeException</code>；非协程值原样返回</td></tr>
+          <tr><td><code>Coroutine::all(array $handles)</code></td><td>array</td><td>等全部完成，按输入顺序返回结果；任一失败则抛异常</td></tr>
+          <tr><td><code>Coroutine::allSettled(array $handles)</code></td><td>array</td><td>不抛异常，每项返回 <code>["ok" =&gt; bool, "value" =&gt; mixed, "error" =&gt; string]</code></td></tr>
+          <tr><td><code>Coroutine::race(array $handles)</code></td><td>mixed</td><td>返回最先完成那个的结果</td></tr>
+          <tr><td><code>Coroutine::isDone($handle)</code></td><td>bool</td><td>非阻塞查询是否已完成</td></tr>
+        </tbody>
+      </table></div>
+      <h3 id="coroutine-examples">示例<a class="anchor" href="#coroutine-examples" aria-label="链接到本节">#</a></h3>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>coroutine1.php · 并发休眠</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-k">&lt;?php</span>
+<span class="tk-k">function</span> <span class="tk-f">task</span>(<span class="tk-n">$name</span>, <span class="tk-n">$sec</span>) {
+    <span class="tk-k">echo</span> <span class="tk-s">"[$name] start\n"</span>;
+    <span class="tk-f">sleep</span>(<span class="tk-n">$sec</span>);
+    <span class="tk-k">echo</span> <span class="tk-s">"[$name] done\n"</span>;
+    <span class="tk-k">return</span> <span class="tk-n">$name</span>;
+}
+<span class="tk-n">$t1</span> = <span class="tk-f">Coroutine::run</span>(<span class="tk-s">'task'</span>, <span class="tk-s">"A"</span>, <span class="tk-n">1</span>);
+<span class="tk-n">$t2</span> = <span class="tk-f">Coroutine::run</span>(<span class="tk-s">'task'</span>, <span class="tk-s">"B"</span>, <span class="tk-n">1</span>);
+<span class="tk-n">$t3</span> = <span class="tk-f">Coroutine::run</span>(<span class="tk-s">'task'</span>, <span class="tk-s">"C"</span>, <span class="tk-n">1</span>);
+<span class="tk-c">// 三个任务并发等待，总耗时约 1 秒</span>
+<span class="tk-k">echo</span> <span class="tk-f">Coroutine::await</span>(<span class="tk-n">$t1</span>), <span class="tk-f">Coroutine::await</span>(<span class="tk-n">$t2</span>), <span class="tk-f">Coroutine::await</span>(<span class="tk-n">$t3</span>), <span class="tk-s">"\n"</span>;</code></pre></div>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>coroutine2.php · 闭包、all、allSettled、race</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-k">&lt;?php</span>
+<span class="tk-n">$tasks</span> = [];
+<span class="tk-k">for</span> (<span class="tk-n">$i</span> = <span class="tk-n">1</span>; <span class="tk-n">$i</span> &lt;= <span class="tk-n">3</span>; <span class="tk-n">$i</span>++) {
+    <span class="tk-n">$tasks</span>[] = <span class="tk-f">Coroutine::run</span>(<span class="tk-k">function</span> () <span class="tk-k">use</span> (<span class="tk-n">$i</span>) {
+        <span class="tk-f">sleep</span>(<span class="tk-n">1</span>);
+        <span class="tk-k">return</span> <span class="tk-n">$i</span> * <span class="tk-n">10</span>;
+    });
+}
+<span class="tk-f">print_r</span>(<span class="tk-f">Coroutine::all</span>(<span class="tk-n">$tasks</span>));   <span class="tk-c">// [10, 20, 30]</span>
+
+<span class="tk-c">// 容错：allSettled 不抛异常</span>
+<span class="tk-n">$settled</span> = <span class="tk-f">Coroutine::allSettled</span>([
+    <span class="tk-f">Coroutine::run</span>(<span class="tk-k">fn</span>() =&gt; <span class="tk-n">42</span>),
+    <span class="tk-f">Coroutine::run</span>(<span class="tk-k">function</span> () { <span class="tk-k">throw new</span> RuntimeException(<span class="tk-s">"oops"</span>); }),
+]);
+<span class="tk-k">echo</span> <span class="tk-n">$settled</span>[<span class="tk-n">1</span>][<span class="tk-s">"error"</span>], <span class="tk-s">"\n"</span>;   <span class="tk-c">// oops</span>
+
+<span class="tk-c">// race：取最快完成</span>
+<span class="tk-k">echo</span> <span class="tk-f">Coroutine::race</span>([
+    <span class="tk-f">Coroutine::run</span>(<span class="tk-k">function</span> () { <span class="tk-f">usleep</span>(<span class="tk-n">200000</span>); <span class="tk-k">return</span> <span class="tk-s">"slow"</span>; }),
+    <span class="tk-f">Coroutine::run</span>(<span class="tk-k">function</span> () { <span class="tk-f">usleep</span>(<span class="tk-n">50000</span>);  <span class="tk-k">return</span> <span class="tk-s">"fast"</span>; }),
+]), <span class="tk-s">"\n"</span>;   <span class="tk-c">// fast</span></code></pre></div>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>coroutine3.php · 超时与 HTTP 并发</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-c">// 超时控制：等待超过 100ms 抛 RuntimeException</span>
+<span class="tk-k">try</span> {
+    <span class="tk-n">$slow</span> = <span class="tk-f">Coroutine::run</span>(<span class="tk-k">function</span> () { <span class="tk-f">sleep</span>(<span class="tk-n">1</span>); <span class="tk-k">return</span> <span class="tk-s">"late"</span>; });
+    <span class="tk-f">Coroutine::await</span>(<span class="tk-n">$slow</span>, <span class="tk-n">100</span>);
+} <span class="tk-k">catch</span> (RuntimeException <span class="tk-n">$e</span>) {
+    <span class="tk-k">echo</span> <span class="tk-n">$e</span>-&gt;<span class="tk-f">getMessage</span>();   <span class="tk-c">// Coroutine::await() timed out after 100ms</span>
+}
+
+<span class="tk-c">// 两个 HTTP 请求并发（file_get_contents 阻塞时释放 VM 锁）</span>
+<span class="tk-n">$a</span> = <span class="tk-f">Coroutine::run</span>(<span class="tk-k">fn</span>() =&gt; <span class="tk-f">file_get_contents</span>(<span class="tk-s">"https://example.com/"</span>));
+<span class="tk-n">$b</span> = <span class="tk-f">Coroutine::run</span>(<span class="tk-k">fn</span>() =&gt; <span class="tk-f">file_get_contents</span>(<span class="tk-s">"https://example.org/"</span>));
+<span class="tk-k">echo</span> <span class="tk-f">strlen</span>(<span class="tk-f">Coroutine::await</span>(<span class="tk-n">$a</span>)), <span class="tk-s">" "</span>, <span class="tk-f">strlen</span>(<span class="tk-f">Coroutine::await</span>(<span class="tk-n">$b</span>)), <span class="tk-s">"\n"</span>;</code></pre></div>
+      <div class="callout tip"><span class="ic">提示</span><p>普通函数调用保持同步；只有 <code>Coroutine::run</code> 才启动并发。服务器回调本身运行在 VM 锁内，在回调里开协程做 I/O 可以显著提升单 VM 的并发吞吐。</p></div>
+
+      <!-- ======================= PDO ======================= -->
+      <h2 id="pdo"><span class="no">07</span>PDO 数据库<a class="anchor" href="#pdo" aria-label="链接到本节">#</a></h2>
+      <p>内置 <code>PDO</code>、<code>PDOStatement</code>、<code>PDOException</code>，底层是 Go 的 <code>database/sql</code>。支持 <strong>MySQL</strong>（<code>github.com/go-sql-driver/mysql</code>）与 <strong>SQLite</strong>（<code>modernc.org/sqlite</code>，纯 Go 无需 cgo）。</p>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>pdo.php</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-k">&lt;?php</span>
+<span class="tk-c">// MySQL：mysql:host=...;port=...;dbname=...;charset=utf8mb4</span>
+<span class="tk-n">$pdo</span> = <span class="tk-k">new</span> PDO(<span class="tk-s">"mysql:host=127.0.0.1;port=3306;dbname=test;charset=utf8mb4"</span>, <span class="tk-s">"root"</span>, <span class="tk-s">""</span>);
+<span class="tk-c">// SQLite：new PDO("sqlite:/path/app.db") 或 new PDO("sqlite::memory:")</span>
+
+<span class="tk-n">$pdo</span>-&gt;<span class="tk-f">setAttribute</span>(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+<span class="tk-c">// 预处理语句：位置参数 ? 与命名参数 :name 都支持</span>
+<span class="tk-n">$st</span> = <span class="tk-n">$pdo</span>-&gt;<span class="tk-f">prepare</span>(<span class="tk-s">"INSERT INTO users (name, age) VALUES (?, ?)"</span>);
+<span class="tk-n">$st</span>-&gt;<span class="tk-f">execute</span>([<span class="tk-s">"Alice"</span>, <span class="tk-n">30</span>]);
+<span class="tk-n">$st</span> = <span class="tk-n">$pdo</span>-&gt;<span class="tk-f">prepare</span>(<span class="tk-s">"INSERT INTO users (name, age) VALUES (:name, :age)"</span>);
+<span class="tk-n">$st</span>-&gt;<span class="tk-f">execute</span>([<span class="tk-s">":name"</span> =&gt; <span class="tk-s">"Bob"</span>, <span class="tk-s">":age"</span> =&gt; <span class="tk-n">25</span>]);
+
+<span class="tk-c">// 查询与读取</span>
+<span class="tk-n">$st</span> = <span class="tk-n">$pdo</span>-&gt;<span class="tk-f">query</span>(<span class="tk-s">"SELECT id, name FROM users ORDER BY id"</span>);
+<span class="tk-n">$rows</span> = <span class="tk-n">$st</span>-&gt;<span class="tk-f">fetchAll</span>(PDO::FETCH_ASSOC);       <span class="tk-c">// 也支持 FETCH_NUM / FETCH_BOTH / FETCH_OBJ</span>
+<span class="tk-n">$one</span>  = <span class="tk-n">$pdo</span>-&gt;<span class="tk-f">query</span>(<span class="tk-s">"SELECT name FROM users WHERE id = 1"</span>)-&gt;<span class="tk-f">fetchColumn</span>();
+
+<span class="tk-c">// 事务</span>
+<span class="tk-n">$pdo</span>-&gt;<span class="tk-f">beginTransaction</span>();
+<span class="tk-k">try</span> {
+    <span class="tk-n">$pdo</span>-&gt;<span class="tk-f">exec</span>(<span class="tk-s">"UPDATE accounts SET balance = balance - 100 WHERE id = 1"</span>);
+    <span class="tk-n">$pdo</span>-&gt;<span class="tk-f">exec</span>(<span class="tk-s">"UPDATE accounts SET balance = balance + 100 WHERE id = 2"</span>);
+    <span class="tk-n">$pdo</span>-&gt;<span class="tk-f">commit</span>();
+} <span class="tk-k">catch</span> (PDOException <span class="tk-n">$e</span>) {
+    <span class="tk-n">$pdo</span>-&gt;<span class="tk-f">rollBack</span>();
+}
+
+<span class="tk-k">echo</span> <span class="tk-n">$pdo</span>-&gt;<span class="tk-f">lastInsertId</span>();   <span class="tk-c">// 最近一次 INSERT 的自增 ID</span>
+<span class="tk-n">$pdo</span>-&gt;<span class="tk-f">close</span>();                  <span class="tk-c">// 可选；不调用也会在脚本结束/GC 时关闭</span></code></pre></div>
+
+      <h3 id="pdo-methods">PDO 方法<a class="anchor" href="#pdo-methods" aria-label="链接到本节">#</a></h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>方法</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>__construct(string $dsn, ?string $user = null, ?string $pass = null, array $options = [])</code></td><td>连接数据库；只支持 <code>mysql:</code> 与 <code>sqlite:</code> 前缀的 DSN</td></tr>
+          <tr><td><code>query(string $sql, ...$params)</code></td><td>执行 SQL 并返回 <code>PDOStatement</code>；参数可为位置值或一个命名参数数组</td></tr>
+          <tr><td><code>exec(string $sql)</code></td><td>执行不返回结果集的语句，返回受影响行数</td></tr>
+          <tr><td><code>prepare(string $sql)</code></td><td>创建 <code>PDOStatement</code>，支持 <code>?</code> 与 <code>:name</code> 占位符</td></tr>
+          <tr><td><code>beginTransaction()</code> / <code>commit()</code> / <code>rollBack()</code></td><td>事务控制；事务内所有语句自动路由到同一个 <code>sql.Tx</code></td></tr>
+          <tr><td><code>lastInsertId()</code></td><td>最近一次 INSERT 生成的自增 ID（字符串）</td></tr>
+          <tr><td><code>quote(string $s)</code></td><td>按驱动转义：SQLite 用 <code>''</code>，MySQL 用 <code>\'</code></td></tr>
+          <tr><td><code>setAttribute($attr, $value)</code> / <code>getAttribute($attr)</code></td><td>支持 <code>ATTR_ERRMODE</code> 与 <code>ATTR_DEFAULT_FETCH_MODE</code></td></tr>
+          <tr><td><code>close()</code></td><td>关闭连接（phpc 扩展方法）</td></tr>
+        </tbody>
+      </table></div>
+      <h3 id="pdo-stmt">PDOStatement 方法<a class="anchor" href="#pdo-stmt" aria-label="链接到本节">#</a></h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>方法</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>execute(array $params = [])</code></td><td>执行预处理语句；支持位置数组或命名键值（键可带或不带冒号）</td></tr>
+          <tr><td><code>bindValue($param, $value)</code> / <code>bindParam($param, $value)</code></td><td>绑定参数：<code>$param</code> 为 1 起始下标或 <code>:name</code>；<code>bindParam</code> 在 phpc 中按当前值绑定</td></tr>
+          <tr><td><code>fetch(int $mode = PDO::FETCH_BOTH)</code></td><td>取一行，没有更多行返回 <code>false</code></td></tr>
+          <tr><td><code>fetchAll(int $mode = PDO::FETCH_BOTH)</code></td><td>取全部行并释放结果集</td></tr>
+          <tr><td><code>fetchColumn(int $col = 0)</code></td><td>取下一行的指定列</td></tr>
+          <tr><td><code>rowCount()</code> / <code>columnCount()</code></td><td>受影响行数 / 列数</td></tr>
+          <tr><td><code>closeCursor()</code></td><td>释放结果集</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>常量</th><th>值</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>PDO::FETCH_ASSOC</code></td><td>2</td><td>只返回关联键</td></tr>
+          <tr><td><code>PDO::FETCH_NUM</code></td><td>3</td><td>只返回数字下标</td></tr>
+          <tr><td><code>PDO::FETCH_BOTH</code></td><td>4</td><td>默认，两者都有</td></tr>
+          <tr><td><code>PDO::FETCH_OBJ</code></td><td>5</td><td>返回 <code>stdClass</code> 对象</td></tr>
+          <tr><td><code>PDO::ATTR_ERRMODE</code></td><td>3</td><td>错误模式；默认 <code>ERRMODE_EXCEPTION</code></td></tr>
+          <tr><td><code>PDO::ERRMODE_SILENT</code> / <code>ERRMODE_WARNING</code> / <code>ERRMODE_EXCEPTION</code></td><td>0 / 1 / 2</td><td>静默 / 警告 / 抛 <code>PDOException</code></td></tr>
+          <tr><td><code>PDO::ATTR_DEFAULT_FETCH_MODE</code></td><td>19</td><td>默认 fetch 模式</td></tr>
+          <tr><td><code>PDO::PARAM_STR</code> / <code>PARAM_INT</code> / <code>PARAM_BOOL</code> / <code>PARAM_NULL</code></td><td>2 / 1 / 5 / 0</td><td>参数类型常量（用于兼容签名）</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warn"><span class="ic">注意</span><p><strong>结果集在 query/execute 时即全部缓冲到内存</strong>并关闭 <code>rows</code>，所以可以在同一个 PDO 上“先 fetch 一行，再执行别的语句 / 开启事务”而不会死锁；代价是超大结果集会占用内存。SQLite 限制为单连接（<code>SetMaxOpenConns(1)</code>）。<strong>多 VM 模式下每个 worker 持有一条自己的 MySQL 连接</strong>（连接数 = worker 数），部署时留意 MySQL 的 <code>max_connections</code>。</p></div>
+      <div class="callout"><span class="ic">提示</span><p>连接参数建议从环境变量读取：<code>getenv("DB_HOST")</code>，不要把密码硬编码在脚本里。SQLite 数据库文件的绝对路径在 Windows 下请用正斜杠或转义。</p></div>
+
+      <!-- ======================= 发起 HTTP 请求 ======================= -->
+      <h2 id="http-client"><span class="no">08</span>发起 HTTP 请求<a class="anchor" href="#http-client" aria-label="链接到本节">#</a></h2>
+      <p><code>file_get_contents()</code> 传入 <code>http://</code> 或 <code>https://</code> 地址时，phpc 内置的 HTTP 客户端会发起 GET 请求并返回响应体字符串（自动处理 gzip，默认超时 15 秒）。响应头会写入本次函数调用所在作用域的 <code>$http_response_header</code> 变量（与 PHP 行为一致）。</p>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>http_client.php</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-k">&lt;?php</span>
+<span class="tk-n">$html</span> = <span class="tk-f">file_get_contents</span>(<span class="tk-s">"https://example.com/"</span>);
+<span class="tk-k">echo</span> <span class="tk-n">$http_response_header</span>[<span class="tk-n">0</span>] ?? <span class="tk-s">"?"</span>, <span class="tk-s">"\n"</span>;   <span class="tk-c">// HTTP/1.1 200 OK</span>
+<span class="tk-k">echo</span> <span class="tk-f">strlen</span>(<span class="tk-n">$html</span>), <span class="tk-s">" bytes\n"</span>;
+
+<span class="tk-c">// 并发请求多个地址（阻塞点释放 VM 锁）</span>
+<span class="tk-n">$a</span> = <span class="tk-f">Coroutine::run</span>(<span class="tk-k">fn</span>() =&gt; <span class="tk-f">file_get_contents</span>(<span class="tk-s">"https://example.com/"</span>));
+<span class="tk-n">$b</span> = <span class="tk-f">Coroutine::run</span>(<span class="tk-k">fn</span>() =&gt; <span class="tk-f">file_get_contents</span>(<span class="tk-s">"https://example.org/"</span>));
+<span class="tk-k">echo</span> <span class="tk-f">strlen</span>(<span class="tk-f">Coroutine::await</span>(<span class="tk-n">$a</span>)) + <span class="tk-f">strlen</span>(<span class="tk-f">Coroutine::await</span>(<span class="tk-n">$b</span>)), <span class="tk-s">" bytes\n"</span>;</code></pre></div>
+      <div class="callout"><span class="ic">说明</span><p>目前没有独立的 HTTP 客户端类；POST 请求、自定义请求头等能力暂未提供。在 <code>HttpServer</code> 回调里也可以直接调用 <code>file_get_contents</code> 访问上游接口。</p></div>
+
+      <!-- ======================= 运行时 ======================= -->
+      <h2 id="http-globals"><span class="no">09</span>服务器里的全局变量与输出<a class="anchor" href="#http-globals" aria-label="链接到本节">#</a></h2>
+      <p>服务器回调的返回值才是响应体。回调里 <code>echo</code> / <code>print</code> 的内容会输出到进程的标准输出（而非 HTTP 响应），仅用于调试；要返回内容请使用 <code>return</code>。</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>场景</th><th>可用方式</th></tr></thead>
+        <tbody>
+          <tr><td>命令行脚本</td><td><code>$argv</code>（含脚本名）、<code>$argc</code>、<code>echo/print</code> 输出到标准输出，<code>error_log()</code> 写到标准错误</td></tr>
+          <tr><td>HTTP 回调</td><td><code>$req</code> 数组、<code>return</code> 字符串或 <code>["status","headers","body"]</code> 数组</td></tr>
+          <tr><td>HTTP 客户端</td><td><code>$http_response_header</code>（file_get_contents 之后可用）</td></tr>
+          <tr><td>环境变量</td><td><code>getenv($name)</code> / <code>putenv("K=V")</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>argv.php</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-k">&lt;?php</span>
+<span class="tk-k">echo</span> <span class="tk-s">"脚本: "</span>, <span class="tk-n">$argv</span>[<span class="tk-n">0</span>], <span class="tk-s">"\n"</span>;
+<span class="tk-k">for</span> (<span class="tk-n">$i</span> = <span class="tk-n">1</span>; <span class="tk-n">$i</span> &lt; <span class="tk-n">$argc</span>; <span class="tk-n">$i</span>++) {
+    <span class="tk-k">echo</span> <span class="tk-s">"参数 $i: "</span>, <span class="tk-n">$argv</span>[<span class="tk-n">$i</span>], <span class="tk-s">"\n"</span>;
+}
+<span class="tk-c">// phpc run demo.php hello world</span></code></pre></div>
+
+      <h2 id="exceptions"><span class="no">10</span>异常与错误<a class="anchor" href="#exceptions" aria-label="链接到本节">#</a></h2>
+      <p>phpc 实现了完整的异常继承层次，内置异常类：</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>类</th><th>父类</th><th>使用场景</th></tr></thead>
+        <tbody>
+          <tr><td><code>Throwable</code></td><td>（接口）</td><td><code>catch (Throwable $e)</code> 捕获一切</td></tr>
+          <tr><td><code>Exception</code> / <code>Error</code></td><td>Throwable</td><td>用户异常 / 引擎错误</td></tr>
+          <tr><td><code>RuntimeException</code></td><td>Exception</td><td>运行时错误（协程超时、<code>PDO</code> 等）</td></tr>
+          <tr><td><code>LogicException</code></td><td>Exception</td><td>逻辑错误</td></tr>
+          <tr><td><code>InvalidArgumentException</code></td><td>LogicException</td><td>非法参数</td></tr>
+          <tr><td><code>OutOfBoundsException</code> / <code>OutOfRangeException</code> / <code>LengthException</code> / <code>OverflowException</code> / <code>UnderflowException</code> / <code>RangeException</code> / <code>UnexpectedValueException</code> / <code>DomainException</code></td><td>LogicException 或 RuntimeException</td><td>各类边界错误</td></tr>
+          <tr><td><code>BadFunctionCallException</code> / <code>BadMethodCallException</code></td><td>LogicException</td><td>调用不存在的方法</td></tr>
+          <tr><td><code>TypeError</code> / <code>ValueError</code></td><td>Error</td><td>类型错误 / 值错误</td></tr>
+          <tr><td><code>ArgumentCountError</code></td><td>TypeError</td><td>参数个数错误</td></tr>
+          <tr><td><code>DivisionByZeroError</code></td><td>ArithmeticError</td><td>除以零</td></tr>
+          <tr><td><code>JsonException</code> / <code>UnhandledMatchError</code> / <code>ParseError</code> / <code>ErrorException</code></td><td>Exception / Error</td><td>JSON / match / 解析 / 错误</td></tr>
+          <tr><td><code>PDOException</code></td><td>Exception</td><td>所有数据库错误</td></tr>
+        </tbody>
+      </table></div>
+      <p><code>Exception</code> 对象支持 <code>getMessage()</code>、<code>getCode()</code>、<code>getFile()</code>、<code>getLine()</code>、<code>getPrevious()</code>、<code>getTrace()</code>、<code>getTraceAsString()</code>。未捕获的异常会打印 <code>Fatal error: Uncaught ...</code> 与调用栈，进程退出码 255。</p>
+      <div class="code"><div class="bar"><span class="barfile"><i></i>try.php</span><button class="copy" type="button">复制</button></div>
+<pre><code><span class="tk-k">try</span> {
+    <span class="tk-n">$n</span> = <span class="tk-k">new</span> PDO(<span class="tk-s">"mysql:host=127.0.0.1;dbname=test"</span>, <span class="tk-s">"root"</span>, <span class="tk-s">""</span>);
+} <span class="tk-k">catch</span> (PDOException <span class="tk-n">$e</span>) {
+    <span class="tk-k">echo</span> <span class="tk-s">"数据库不可用: "</span>, <span class="tk-n">$e</span>-&gt;<span class="tk-f">getMessage</span>(), <span class="tk-s">"\n"</span>;
+} <span class="tk-k">finally</span> {
+    <span class="tk-k">echo</span> <span class="tk-s">"done\n"</span>;
+}</code></pre></div>
+
+      <h2 id="multivm"><span class="no">11</span>多 VM 模型与全局状态<a class="anchor" href="#multivm" aria-label="链接到本节">#</a></h2>
+      <p><code>--workers N</code> / <code>workers =&gt; N</code> / <code>setWorkers(N)</code> 会创建 N 个互相独立的 VM：</p>
+      <ul>
+        <li>各自拥有独立的 <code>vm.mu</code>、全局变量、类、静态属性、<code>define()</code> 常量、PDO 连接。</li>
+        <li>共享一个 Go 监听器，按“当前在途请求数最少 + 轮询”分发。</li>
+        <li>不同 worker 的 PHP 代码可以在不同 CPU 核上真正并行；同一 worker 内仍是协作式并发（阻塞点释放锁）。</li>
+        <li>每个 worker 顶层的 <code>new HttpServer(...)</code> / <code>onRequest(...)</code> 都会重新执行一次（bootstrap 模式）；<code>listen()/start()</code> 在 bootstrap 中只记录配置并立即结束顶层执行，不会重复执行后续代码。</li>
+        <li>worker 内 <code>$s-&gt;stats()</code> 返回整个池的聚合统计（含 <code>workers</code> 字段）；<code>$s-&gt;stop()</code> 关闭整个池。</li>
+      </ul>
+      <div class="callout warn"><span class="ic">注意</span><p>顶层初始化的代码会在每个 worker 里各执行一次：创建目录、建表等操作要幂等。计数、缓存等跨请求状态不要放在全局变量或类静态属性里，应使用数据库、文件或外部缓存。</p></div>
+
+      <!-- ======================= 内置函数参考 ======================= -->
+      <h2 id="functions"><span class="no">12</span>内置函数参考<a class="anchor" href="#functions" aria-label="链接到本节">#</a></h2>
+      <p>共 <strong id="fn-total">403</strong> 个内置函数。按分类筛选或输入名称/说明搜索，点击任一函数签名即可复制。</p>
+      <div class="fn-tools">
+        <input id="fn-q" type="search" placeholder="搜索函数名或说明，如 json / 排序 / 哈希" aria-label="搜索内置函数" autocomplete="off">
+        <span class="fn-count" id="fn-count">显示全部</span>
+      </div>
+      <div class="fn-cats" id="fn-cats" role="group" aria-label="函数分类"></div>
+      <div id="fn-groups"></div>
+      <div class="fn-empty" id="fn-empty">没有匹配的函数，换个关键词试试。</div>
+
+      <h2 id="constants"><span class="no">13</span>常量<a class="anchor" href="#constants" aria-label="链接到本节">#</a></h2>
+      <p>预定义常量由 <code>value/consts.go</code> 统一提供，脚本里可直接使用（完整列表可用 <code>get_defined_constants()</code> 查看）：</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>分组</th><th>常量与值</th></tr></thead>
+        <tbody>
+          <tr><td>语言</td><td><code>PHP_EOL</code>（<code>"\n"</code>）、<code>PHP_INT_MAX</code>、<code>PHP_INT_MIN</code>、<code>PHP_INT_SIZE</code>（8）、<code>PHP_VERSION</code>（<code>"8.3.0-phpc"</code>）、<code>PHP_MAJOR_VERSION</code>（8）、<code>PHP_OS</code>、<code>PHP_OS_FAMILY</code>、<code>DIRECTORY_SEPARATOR</code>、<code>PATH_SEPARATOR</code></td></tr>
+          <tr><td>数学</td><td><code>M_PI</code>、<code>M_E</code>、<code>NAN</code>、<code>INF</code></td></tr>
+          <tr><td>错误级别</td><td><code>E_ERROR</code>（1）、<code>E_WARNING</code>（2）、<code>E_PARSE</code>（4）、<code>E_NOTICE</code>（8）、<code>E_STRICT</code>（2048）、<code>E_DEPRECATED</code>（8192）、<code>E_ALL</code>（32767）</td></tr>
+          <tr><td>排序</td><td><code>SORT_REGULAR</code>（0）、<code>SORT_NUMERIC</code>（1）、<code>SORT_STRING</code>（2）、<code>SORT_ASC</code>（4）、<code>SORT_DESC</code>（3）、<code>SORT_LOCALE_STRING</code>（5）、<code>SORT_NATURAL</code>（6）</td></tr>
+          <tr><td>字符串填充</td><td><code>STR_PAD_RIGHT</code>（1）、<code>STR_PAD_LEFT</code>（0）、<code>STR_PAD_BOTH</code>（2）</td></tr>
+          <tr><td>HTML 转义</td><td><code>ENT_COMPAT</code>（2）、<code>ENT_QUOTES</code>（3）、<code>ENT_NOQUOTES</code>（0）、<code>ENT_HTML401</code>（0）、<code>ENT_SUBSTITUTE</code>（8）</td></tr>
+          <tr><td>取整</td><td><code>PHP_ROUND_HALF_UP</code>（1）、<code>PHP_ROUND_HALF_DOWN</code>（2）、<code>PHP_ROUND_HALF_EVEN</code>（3）、<code>PHP_ROUND_HALF_ODD</code>（4）</td></tr>
+          <tr><td>JSON</td><td><code>JSON_PRETTY_PRINT</code>（128）、<code>JSON_UNESCAPED_SLASHES</code>（64）、<code>JSON_UNESCAPED_UNICODE</code>（256）、<code>JSON_THROW_ON_ERROR</code>（4194304）</td></tr>
+          <tr><td>数组</td><td><code>COUNT_NORMAL</code>（0）、<code>COUNT_RECURSIVE</code>（1）、<code>ARRAY_FILTER_USE_BOTH</code>（1）、<code>ARRAY_FILTER_USE_KEY</code>（2）</td></tr>
+          <tr><td>文件</td><td><code>FILE_APPEND</code>（8）、<code>LOCK_EX</code>（2）、<code>SEEK_SET</code>（0）、<code>SEEK_CUR</code>（1）、<code>SEEK_END</code>（2）</td></tr>
+          <tr><td>pathinfo</td><td><code>PATHINFO_DIRNAME</code>（1）、<code>PATHINFO_BASENAME</code>（2）、<code>PATHINFO_EXTENSION</code>（4）、<code>PATHINFO_FILENAME</code>（8）</td></tr>
+          <tr><td>正则</td><td><code>PREG_OFFSET_CAPTURE</code>（256）、<code>PREG_SET_ORDER</code>（2）、<code>PREG_SPLIT_NO_EMPTY</code>（1）、<code>PREG_SPLIT_DELIM_CAPTURE</code>（2）</td></tr>
+          <tr><td>parse_url</td><td><code>PHP_URL_SCHEME</code>（0）… <code>PHP_URL_FRAGMENT</code>（7）</td></tr>
+          <tr><td>PDO</td><td><code>PDO::*</code> 类常量，见 <a href="#pdo">PDO 章节</a></td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><span class="ic">说明</span><p><code>FILTER_VALIDATE_*</code>、<code>PASSWORD_DEFAULT</code> 等 PHP 常量尚未预定义：调用 <code>filter_var($v, 257)</code>、<code>password_hash($p)</code> 时请直接传数值或省略参数。魔术常量 <code>__LINE__</code> 等暂不支持。</p></div>
+
+      <h2 id="limits"><span class="no">14</span>限制与差异<a class="anchor" href="#limits" aria-label="链接到本节">#</a></h2>
+      <ul>
+        <li><code>eval</code> 无法编译为静态字节码（编译期报错）。</li>
+        <li>生成器（<code>yield</code>）、反射、动态类名 <code>new $class</code>、动态属性名 <code>$obj-&gt;{$name}</code> 暂不支持。</li>
+        <li>命名空间仅解析不生效；<code>use</code> 语句被忽略。</li>
+        <li>引用赋值的数组元素写回（<code>$c = &amp;$arr[0]; $c = 1;</code>）为近似语义。</li>
+        <li>类型声明被解析但不做强制检查；未实现完整的 PHP 类型系统。</li>
+        <li>性能为解释执行级别；AOT 仅覆盖标量子集（数组/对象/闭包走 VM）。</li>
+        <li><code>header()</code>、<code>setcookie()</code>、<code>session_*()</code>、<code>register_shutdown_function()</code>、<code>spl_autoload_register()</code> 在独立脚本中为占位实现；HTTP 服务器请通过返回数组设置状态码与响应头。</li>
+        <li><code>password_hash</code> 使用 phpc 自定义格式（<code>$phpc$</code> + SHA-256），不能与 PHP 官方的 bcrypt 哈希互换校验。</li>
+        <li><code>hash_hmac</code> 在 phpc 中退化为普通 <code>hash</code>（未实现带密钥的 HMAC 混淆）。</li>
+        <li>PDO 仅支持 <code>mysql:</code> 与 <code>sqlite:</code> 驱动；结果集会缓冲到内存。</li>
+        <li>服务器是单进程模型，无跨进程隔离；对外暴露请前置 Nginx/Caddy 负责 TLS 与限流。</li>
+      </ul>
+
+      <div class="foot">
+        <span>© 2026 chenwei1993 · phpc 文档</span>
+        <span><a href="../index.html">首页</a> · <a href="https://github.com/chenwei1993/phpc" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/chenwei1993/phpc/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></span>
+      </div>
+    </article>
+  </main>
+
+  <nav class="toc" id="toc" aria-label="本页目录"></nav>
+</div>
+
+<script>
+(function(){
+  var side = document.getElementById('side');
+  var menu = document.getElementById('menu');
+  var sideLinks = Array.prototype.slice.call(side.querySelectorAll('a'));
+  var toc = document.getElementById('toc');
+
+  // ---------- 移动端侧栏开关 ----------
+  menu.addEventListener('click', function(){
+    var open = document.body.classList.toggle('side-open');
+    menu.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  sideLinks.forEach(function(a){ a.addEventListener('click', function(){ document.body.classList.remove('side-open'); menu.setAttribute('aria-expanded','false'); }); });
+
+  // ---------- 滚动高亮：左侧目录 + 右侧本页目录 ----------
+  var heads = Array.prototype.slice.call(document.querySelectorAll('.doc h2[id], .doc h3[id]'));
+  var tocLinks = {};
+  heads.forEach(function(h){
+    var a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.replace(/#$/, '').replace(/^\d+\s*/, '').trim();
+    if (h.tagName === 'H3') a.className = 'l3';
+    a.dataset.target = h.id;
+    toc.appendChild(a);
+    tocLinks[h.id] = a;
+  });
+  function setActive(id){
+    sideLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + id); });
+    Object.keys(tocLinks).forEach(function(k){ tocLinks[k].classList.toggle('on', k === id); });
+  }
+  var ticking = false;
+  function onScroll(){
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function(){
+      ticking = false;
+      // 页面锚点基准线：滚动位置 + 顶栏 + 一点余量
+      var y = window.scrollY + 130;
+      // 侧栏项目：为每个链接找到它对应的标题（可能没有 h2/h3 的用容器上的 id）
+      var sideTargets = [];
+      sideLinks.forEach(function(a){
+        var id = (a.getAttribute('href') || '').slice(1);
+        if (!id) return;
+        var el = document.getElementById(id);
+        if (el) sideTargets.push({ id: id, top: el.getBoundingClientRect().top + window.scrollY });
+      });
+      var curId = sideTargets.length ? sideTargets[0].id : null;
+      for (var i = 0; i < sideTargets.length; i++) {
+        if (sideTargets[i].top <= y) curId = sideTargets[i].id; else break;
+      }
+      setActive(curId);
+      // 右侧本页目录：按标题
+      var curHead = heads[0];
+      for (var j = 0; j < heads.length; j++) {
+        var t = heads[j].getBoundingClientRect().top + window.scrollY;
+        if (t <= y) curHead = heads[j]; else break;
+      }
+      Object.keys(tocLinks).forEach(function(k){ tocLinks[k].classList.remove('on'); });
+      if (curHead && tocLinks[curHead.id]) tocLinks[curHead.id].classList.add('on');
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  // 地址栏 hash 变化（点击 #functions 后再从顶部搜索跳转）时重新计算
+  window.addEventListener('hashchange', function(){ setTimeout(onScroll, 60); });
+
+  // ---------- 代码块复制 ----------
+  document.querySelectorAll('.code').forEach(function(box){
+    var btn = box.querySelector('.copy');
+    if (!btn) return;
+    btn.addEventListener('click', function(){
+      var code = box.querySelector('pre code');
+      if (!code) return;
+      var text = code.innerText;
+      function ok(){ btn.textContent = '已复制'; btn.classList.add('ok'); setTimeout(function(){ btn.textContent = '复制'; btn.classList.remove('ok'); }, 1400); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok, fallback);
+      } else fallback();
+      function fallback(){
+        var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); ok(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  // ---------- 顶部搜索：跳转或过滤 ----------
+  var q = document.getElementById('q');
+  q.addEventListener('input', function(){
+    var v = q.value.trim().toLowerCase();
+    if (v && document.getElementById('functions') && document.getElementById('fn-q')) {
+      document.getElementById('fn-q').value = q.value;
+      document.getElementById('fn-q').dispatchEvent(new Event('input'));
+    }
+  });
+  q.addEventListener('keydown', function(e){ if (e.key === '/' && document.activeElement !== q) {} });
+  document.addEventListener('keydown', function(e){
+    if (e.key === '/' && document.activeElement !== q && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); }
+    if (e.key === 'Escape' && document.activeElement === q) q.blur();
+  });
+
+  // ---------- 内置函数参考 ----------
+  var fnTotal = document.getElementById('fn-total');
+  var fnQ = document.getElementById('fn-q');
+  var fnCount = document.getElementById('fn-count');
+  var fnCats = document.getElementById('fn-cats');
+  var fnGroups = document.getElementById('fn-groups');
+  var fnEmpty = document.getElementById('fn-empty');
+  var DATA = null;
+  var activeCat = 'all';
+  var LABEL = {string:'字符串', mb:'多字节字符串', array:'数组', math:'数学', json:'JSON', regex:'正则', hash:'哈希 / 编码', time:'日期时间', file:'文件系统', output:'输出控制', func:'函数 / 反射', class:'类 / 对象', type:'类型 / 变量', misc:'其他'};
+
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  // 给签名上色：name(...) 里的函数名高亮
+  function colorSig(sig, name){
+    var i = sig.indexOf('(');
+    if (i < 0) return esc(sig);
+    return '<b>' + esc(sig.slice(0, i)) + '</b><span class="a">' + esc(sig.slice(i)) + '</span>';
+  }
+
+  function renderFuncs(){
+    if (!DATA) return;
+    var term = fnQ.value.trim().toLowerCase();
+    var shown = 0;
+    var html = '';
+    DATA.cats.forEach(function(c){
+      var key = c[0], label = c[1];
+      if (activeCat !== 'all' && activeCat !== key) return;
+      var list = DATA.funcs.filter(function(f){
+        if (f.cat !== key) return false;
+        if (!term) return true;
+        return f.name.toLowerCase().indexOf(term) >= 0 || f.desc.toLowerCase().indexOf(term) >= 0 || f.sig.toLowerCase().indexOf(term) >= 0;
+      });
+      if (!list.length) return;
+      shown += list.length;
+      html += '<div class="fn-group"><h3>' + esc(label) + ' <em>' + list.length + '</em></h3><div class="fn-list">';
+      list.forEach(function(f){
+        html += '<div class="fn" id="fn-' + f.name + '"><div class="sig">' + colorSig(f.sig, f.name) + '</div>';
+        if (f.desc) html += '<div class="desc">' + esc(f.desc) + '</div>';
+        if (f.ex) html += '<div class="ex">' + esc(f.ex) + '</div>';
+        html += '</div>';
+      });
+      html += '</div></div>';
+    });
+    fnGroups.innerHTML = html;
+    fnEmpty.style.display = shown ? 'none' : 'block';
+    fnCount.textContent = term || activeCat !== 'all' ? ('匹配 ' + shown + ' 个函数') : ('共 ' + DATA.funcs.length + ' 个函数');
+  }
+
+  // 点击函数条目的签名即可复制（签名 + 示例）；更小的操作反馈
+  fnGroups.addEventListener('click', function(e){
+    var fn = e.target.closest('.fn'); if (!fn) return;
+    var sig = fn.querySelector('.sig'), ex = fn.querySelector('.ex');
+    if (!sig) return;
+    var text = sig.innerText.trim() + (ex ? '\n' + ex.innerText.trim() : '');
+    function ok(){
+      fn.classList.add('copied');
+      var old = fn.getAttribute('data-tip') || '';
+      fn.setAttribute('data-tip', '已复制');
+      setTimeout(function(){ fn.classList.remove('copied'); fn.removeAttribute('data-tip'); }, 1100);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback);
+    else fallback();
+    function fallback(){
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); ok(); } catch (err) {}
+      document.body.removeChild(ta);
+    }
+  });
+
+  fetch('functions.json').then(function(r){ return r.json(); }).then(function(data){
+    DATA = data;
+    fnTotal.textContent = data.funcs.length;
+    var counts = {};
+    data.funcs.forEach(function(f){ counts[f.cat] = (counts[f.cat] || 0) + 1; });
+    var html = '<button class="fn-cat" type="button" data-cat="all" aria-pressed="true">全部 ' + data.funcs.length + '</button>';
+    data.cats.forEach(function(c){
+      if (!counts[c[0]]) return;
+      html += '<button class="fn-cat" type="button" data-cat="' + c[0] + '" aria-pressed="false">' + esc(c[1]) + ' ' + counts[c[0]] + '</button>';
+    });
+    fnCats.innerHTML = html;
+    fnCats.addEventListener('click', function(e){
+      var b = e.target.closest('.fn-cat'); if (!b) return;
+      activeCat = b.dataset.cat;
+      Array.prototype.forEach.call(fnCats.querySelectorAll('.fn-cat'), function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      renderFuncs();
+    });
+    fnQ.addEventListener('input', renderFuncs);
+    renderFuncs();
+  }).catch(function(){
+    fnCount.textContent = '函数参考数据加载失败';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2883 @@
+{
+"cats": [
+[
+"string",
+"字符串"
+],
+[
+"mb",
+"多字节字符串"
+],
+[
+"array",
+"数组"
+],
+[
+"math",
+"数学"
+],
+[
+"json",
+"JSON"
+],
+[
+"regex",
+"正则"
+],
+[
+"hash",
+"哈希 / 编码"
+],
+[
+"time",
+"日期时间"
+],
+[
+"file",
+"文件系统"
+],
+[
+"output",
+"输出控制"
+],
+[
+"func",
+"函数 / 反射"
+],
+[
+"class",
+"类 / 对象"
+],
+[
+"type",
+"类型 / 变量"
+],
+[
+"misc",
+"其他"
+]
+],
+"funcs": [
+{
+"name": "abs",
+"cat": "math",
+"sig": "abs(int|float $num): int|float",
+"desc": "绝对值。",
+"ex": ""
+},
+{
+"name": "addslashes",
+"cat": "hash",
+"sig": "addslashes(string $string): string",
+"desc": "在 ' \" \\ 和 NUL 前加反斜杠。",
+"ex": ""
+},
+{
+"name": "array_chunk",
+"cat": "array",
+"sig": "array_chunk(array $array, int $length, bool $preserve_keys = false): array",
+"desc": "把数组按长度分成多个块。",
+"ex": "array_chunk([1,2,3,4,5], 2);   // [[1,2],[3,4],[5]]"
+},
+{
+"name": "array_column",
+"cat": "array",
+"sig": "array_column(array $array, mixed $column_key, mixed $index_key = null): array",
+"desc": "从二维数组中取出指定列。",
+"ex": "array_column([[\"id\"=>1,\"name\"=>\"a\"]], \"name\");   // [\"a\"]"
+},
+{
+"name": "array_combine",
+"cat": "array",
+"sig": "array_combine(array $keys, array $values): array",
+"desc": "用键数组和值数组组合成新数组。",
+"ex": "array_combine([\"a\",\"b\"], [1,2]);   // [\"a\"=>1,\"b\"=>2]"
+},
+{
+"name": "array_count_values",
+"cat": "array",
+"sig": "array_count_values(array $array): array",
+"desc": "统计数组中每个值出现的次数。",
+"ex": ""
+},
+{
+"name": "array_diff",
+"cat": "array",
+"sig": "array_diff(array $array, array ...$arrays): array",
+"desc": "计算差集（比较值）。",
+"ex": ""
+},
+{
+"name": "array_diff_assoc",
+"cat": "array",
+"sig": "array_diff_assoc(array $array, array ...$arrays): array",
+"desc": "计算差集（同时比较键和值）。",
+"ex": ""
+},
+{
+"name": "array_diff_key",
+"cat": "array",
+"sig": "array_diff_key(array $array, array ...$arrays): array",
+"desc": "计算差集（只比较键）。",
+"ex": ""
+},
+{
+"name": "array_fill",
+"cat": "array",
+"sig": "array_fill(int $start_index, int $count, mixed $value): array",
+"desc": "用同一个值填充数组。",
+"ex": "array_fill(0, 3, \"x\");   // [\"x\",\"x\",\"x\"]"
+},
+{
+"name": "array_fill_keys",
+"cat": "array",
+"sig": "array_fill_keys(array $keys, mixed $value): array",
+"desc": "用给定的键填充数组。",
+"ex": ""
+},
+{
+"name": "array_filter",
+"cat": "array",
+"sig": "array_filter(array $array, ?callable $callback = null, int $mode = 0): array",
+"desc": "用回调过滤数组（未传回调时去掉假值），保留原键。",
+"ex": "array_filter([1, 0, 2], fn($x) => $x > 0);   // [1, 2]"
+},
+{
+"name": "array_flip",
+"cat": "array",
+"sig": "array_flip(array $array): array",
+"desc": "交换键和值。",
+"ex": ""
+},
+{
+"name": "array_intersect",
+"cat": "array",
+"sig": "array_intersect(array $array, array ...$arrays): array",
+"desc": "计算交集（比较值）。",
+"ex": ""
+},
+{
+"name": "array_intersect_key",
+"cat": "array",
+"sig": "array_intersect_key(array $array, array ...$arrays): array",
+"desc": "计算交集（只比较键）。",
+"ex": ""
+},
+{
+"name": "array_is_list",
+"cat": "array",
+"sig": "array_is_list(array $array): bool",
+"desc": "判断数组是否为从 0 开始的连续整数键列表。",
+"ex": ""
+},
+{
+"name": "array_key_exists",
+"cat": "array",
+"sig": "array_key_exists(string|int $key, array $array): bool",
+"desc": "判断键是否存在（值可以是 null）。",
+"ex": ""
+},
+{
+"name": "array_key_first",
+"cat": "array",
+"sig": "array_key_first(array $array): int|string|null",
+"desc": "返回第一个键。",
+"ex": ""
+},
+{
+"name": "array_key_last",
+"cat": "array",
+"sig": "array_key_last(array $array): int|string|null",
+"desc": "返回最后一个键。",
+"ex": ""
+},
+{
+"name": "array_keys",
+"cat": "array",
+"sig": "array_keys(array $array, mixed $filter = null): array",
+"desc": "返回所有键名组成的数组。",
+"ex": "array_keys([\"a\" => 1, \"b\" => 2]);   // [\"a\",\"b\"]"
+},
+{
+"name": "array_map",
+"cat": "array",
+"sig": "array_map(?callable $callback, array $array, array ...$arrays): array",
+"desc": "对数组每个元素应用回调，返回新数组。",
+"ex": "array_map(fn($x) => $x * 2, [1, 2, 3]);   // [2, 4, 6]"
+},
+{
+"name": "array_merge",
+"cat": "array",
+"sig": "array_merge(array ...$arrays): array",
+"desc": "合并多个数组：字符串键覆盖，数字键重新编号。",
+"ex": "array_merge([\"a\" => 1], [\"b\" => 2]);"
+},
+{
+"name": "array_merge_recursive",
+"cat": "array",
+"sig": "array_merge_recursive(array ...$arrays): array",
+"desc": "递归合并数组（同名键的值合并为数组）。",
+"ex": ""
+},
+{
+"name": "array_multisort",
+"cat": "array",
+"sig": "array_multisort(array &$array, mixed ...$rest): bool",
+"desc": "对多个数组或多维数组排序（phpc 中为近似实现）。",
+"ex": ""
+},
+{
+"name": "array_pad",
+"cat": "array",
+"sig": "array_pad(array $array, int $length, mixed $value): array",
+"desc": "把数组填充到指定长度。",
+"ex": ""
+},
+{
+"name": "array_pop",
+"cat": "array",
+"sig": "array_pop(array &$array): mixed",
+"desc": "弹出并返回最后一个元素。",
+"ex": ""
+},
+{
+"name": "array_product",
+"cat": "array",
+"sig": "array_product(array $array): int|float",
+"desc": "求积。",
+"ex": ""
+},
+{
+"name": "array_push",
+"cat": "array",
+"sig": "array_push(array &$array, mixed ...$values): int",
+"desc": "在数组末尾追加一个或多个元素，返回新长度。",
+"ex": "$a = [1]; array_push($a, 2, 3);   // $a = [1,2,3]"
+},
+{
+"name": "array_rand",
+"cat": "array",
+"sig": "array_rand(array $array, int $num = 1): int|string|array",
+"desc": "随机取出一个或多个键。",
+"ex": "array_rand([\"a\", \"b\", \"c\"]);"
+},
+{
+"name": "array_reduce",
+"cat": "array",
+"sig": "array_reduce(array $array, callable $callback, mixed $initial = null): mixed",
+"desc": "用回调把数组归约为单个值。",
+"ex": "array_reduce([1,2,3], fn($c, $x) => $c + $x, 0);   // 6"
+},
+{
+"name": "array_reverse",
+"cat": "array",
+"sig": "array_reverse(array $array, bool $preserve_keys = false): array",
+"desc": "反转数组顺序。",
+"ex": ""
+},
+{
+"name": "array_search",
+"cat": "array",
+"sig": "array_search(mixed $needle, array $haystack, bool $strict = false): int|string|false",
+"desc": "在数组中查找值，返回对应键。",
+"ex": "array_search(2, [1, 2, 3]);   // 1"
+},
+{
+"name": "array_shift",
+"cat": "array",
+"sig": "array_shift(array &$array): mixed",
+"desc": "移除并返回开头的元素。",
+"ex": ""
+},
+{
+"name": "array_slice",
+"cat": "array",
+"sig": "array_slice(array $array, int $offset, ?int $length = null, bool $preserve_keys = false): array",
+"desc": "截取数组的一段。",
+"ex": "array_slice([1,2,3,4], 1, 2);   // [2,3]"
+},
+{
+"name": "array_splice",
+"cat": "array",
+"sig": "array_splice(array &$array, int $offset, ?int $length = null, mixed $replacement = []): array",
+"desc": "从数组中移除一段并可用新元素替换，返回被移除的部分。",
+"ex": ""
+},
+{
+"name": "array_sum",
+"cat": "array",
+"sig": "array_sum(array $array): int|float",
+"desc": "求和。",
+"ex": "array_sum([1, 2, 3]);   // 6"
+},
+{
+"name": "array_unique",
+"cat": "array",
+"sig": "array_unique(array $array, int $flags = SORT_STRING): array",
+"desc": "去重，保留首次出现的键。",
+"ex": ""
+},
+{
+"name": "array_unshift",
+"cat": "array",
+"sig": "array_unshift(array &$array, mixed ...$values): int",
+"desc": "在数组开头插入元素。",
+"ex": ""
+},
+{
+"name": "array_values",
+"cat": "array",
+"sig": "array_values(array $array): array",
+"desc": "返回所有值（重建为从 0 开始的数字下标）。",
+"ex": ""
+},
+{
+"name": "array_walk",
+"cat": "array",
+"sig": "array_walk(array &$array, callable $callback, mixed $arg = null): bool",
+"desc": "对每个元素调用回调（按引用可修改）。",
+"ex": ""
+},
+{
+"name": "array_walk_recursive",
+"cat": "array",
+"sig": "array_walk_recursive(array &$array, callable $callback, mixed $arg = null): bool",
+"desc": "递归地对数组每个叶子元素调用回调。",
+"ex": ""
+},
+{
+"name": "arsort",
+"cat": "array",
+"sig": "arsort(array &$array, int $flags = SORT_REGULAR): bool",
+"desc": "降序排序（保留键）。",
+"ex": ""
+},
+{
+"name": "asort",
+"cat": "array",
+"sig": "asort(array &$array, int $flags = SORT_REGULAR): bool",
+"desc": "升序排序（保留键）。",
+"ex": ""
+},
+{
+"name": "assert",
+"cat": "type",
+"sig": "assert(mixed $assertion, string|Throwable|null $description = null): bool",
+"desc": "断言（phpc 中恒返回 true）。",
+"ex": ""
+},
+{
+"name": "atan2",
+"cat": "math",
+"sig": "atan2(float $y, float $x): float",
+"desc": "两参数反正切（考虑象限）。",
+"ex": ""
+},
+{
+"name": "base64_decode",
+"cat": "hash",
+"sig": "base64_decode(string $string, bool $strict = false): string|false",
+"desc": "Base64 解码。",
+"ex": ""
+},
+{
+"name": "base64_encode",
+"cat": "hash",
+"sig": "base64_encode(string $string): string",
+"desc": "Base64 编码。",
+"ex": "base64_encode(\"hello\");   // \"aGVsbG8=\""
+},
+{
+"name": "base_convert",
+"cat": "math",
+"sig": "base_convert(string $num, int $from_base, int $to_base): string",
+"desc": "任意进制转换（2~36 进制）。",
+"ex": "base_convert(\"ff\", 16, 2);   // \"11111111\""
+},
+{
+"name": "basename",
+"cat": "file",
+"sig": "basename(string $path, string $suffix = \"\"): string",
+"desc": "返回路径中的文件名部分。",
+"ex": ""
+},
+{
+"name": "bin2hex",
+"cat": "hash",
+"sig": "bin2hex(string $string): string",
+"desc": "二进制字符串转十六进制。",
+"ex": "bin2hex(\"AB\");   // \"4142\""
+},
+{
+"name": "bindec",
+"cat": "math",
+"sig": "bindec(string $binary): int",
+"desc": "二进制字符串转整数。",
+"ex": ""
+},
+{
+"name": "boolval",
+"cat": "type",
+"sig": "boolval(mixed $value): bool",
+"desc": "转为布尔值。",
+"ex": ""
+},
+{
+"name": "call_user_func",
+"cat": "func",
+"sig": "call_user_func(callable $callback, mixed ...$args): mixed",
+"desc": "以函数名/闭包/方法数组调用可调用对象。",
+"ex": "call_user_func(\"strtoupper\", \"abc\");   // \"ABC\""
+},
+{
+"name": "call_user_func_array",
+"cat": "func",
+"sig": "call_user_func_array(callable $callback, array $args): mixed",
+"desc": "用参数数组调用可调用对象。",
+"ex": ""
+},
+{
+"name": "ceil",
+"cat": "math",
+"sig": "ceil(int|float $num): float",
+"desc": "向上取整。",
+"ex": ""
+},
+{
+"name": "chdir",
+"cat": "file",
+"sig": "chdir(string $directory): bool",
+"desc": "切换当前工作目录。",
+"ex": ""
+},
+{
+"name": "checkdate",
+"cat": "time",
+"sig": "checkdate(int $month, int $day, int $year): bool",
+"desc": "校验日期是否合法（闰年、月份天数）。",
+"ex": ""
+},
+{
+"name": "chop",
+"cat": "hash",
+"sig": "chop(string $str, string $characters = \" \\t\\n\\r\\0\\x0B\"): string",
+"desc": "rtrim 的别名。",
+"ex": ""
+},
+{
+"name": "chr",
+"cat": "string",
+"sig": "chr(int $codepoint): string",
+"desc": "返回 ASCII 码对应的字符。",
+"ex": "chr(65);   // \"A\""
+},
+{
+"name": "chunk_split",
+"cat": "hash",
+"sig": "chunk_split(string $string, int $length = 76, string $separator = \"\\r\\n\"): string",
+"desc": "把字符串按块切分并用分隔符连接（如 base64 换行）。",
+"ex": ""
+},
+{
+"name": "class_alias",
+"cat": "class",
+"sig": "class_alias(string $class, string $alias, bool $autoload = true): bool",
+"desc": "为类创建别名。",
+"ex": ""
+},
+{
+"name": "class_exists",
+"cat": "class",
+"sig": "class_exists(string $class, bool $autoload = true): bool",
+"desc": "判断类是否已定义。",
+"ex": ""
+},
+{
+"name": "class_implements",
+"cat": "class",
+"sig": "class_implements(object|string $object_or_class, bool $autoload = true): array",
+"desc": "返回类实现的接口（phpc 中为空数组）。",
+"ex": ""
+},
+{
+"name": "class_parents",
+"cat": "class",
+"sig": "class_parents(object|string $object_or_class, bool $autoload = true): array",
+"desc": "返回类的父类列表（phpc 中为空数组）。",
+"ex": ""
+},
+{
+"name": "class_uses",
+"cat": "class",
+"sig": "class_uses(object|string $object_or_class, bool $autoload = true): array",
+"desc": "返回类使用的 trait（phpc 中为空数组）。",
+"ex": ""
+},
+{
+"name": "clearstatcache",
+"cat": "file",
+"sig": "clearstatcache(bool $clear_realpath_cache = false, string $filename = \"\"): void",
+"desc": "清除文件状态缓存（占位实现）。",
+"ex": ""
+},
+{
+"name": "compact",
+"cat": "func",
+"sig": "compact(array|string ...$var_names): array",
+"desc": "把当前作用域中同名变量打包成数组。",
+"ex": ""
+},
+{
+"name": "constant",
+"cat": "misc",
+"sig": "constant(string $name): mixed",
+"desc": "按名称读取常量值。",
+"ex": ""
+},
+{
+"name": "convert_cyr_string",
+"cat": "misc",
+"sig": "convert_cyr_string(string $str, string $from, string $to): string",
+"desc": "西里尔字符集转换（phpc 中恒返回原串）。",
+"ex": ""
+},
+{
+"name": "convert_uudecode",
+"cat": "hash",
+"sig": "convert_uudecode(string $string): string|false",
+"desc": "uudecode 解码。",
+"ex": ""
+},
+{
+"name": "convert_uuencode",
+"cat": "hash",
+"sig": "convert_uuencode(string $string): string",
+"desc": "uuencode 编码。",
+"ex": ""
+},
+{
+"name": "copy",
+"cat": "file",
+"sig": "copy(string $from, string $to): bool",
+"desc": "复制文件。",
+"ex": ""
+},
+{
+"name": "count",
+"cat": "array",
+"sig": "count(array|Countable $value): int",
+"desc": "统计数组元素个数。",
+"ex": "count([1, 2, 3]);   // 3"
+},
+{
+"name": "count_chars",
+"cat": "array",
+"sig": "count_chars(string $string, int $mode = 0): array|string",
+"desc": "统计字符串中每个字节出现的次数。",
+"ex": ""
+},
+{
+"name": "crc32",
+"cat": "hash",
+"sig": "crc32(string $string): int",
+"desc": "计算 CRC32 校验和。",
+"ex": ""
+},
+{
+"name": "ctype_alnum",
+"cat": "misc",
+"sig": "ctype_alnum(string $text): bool",
+"desc": "是否全为字母或数字。",
+"ex": ""
+},
+{
+"name": "ctype_alpha",
+"cat": "misc",
+"sig": "ctype_alpha(string $text): bool",
+"desc": "是否全为字母。",
+"ex": ""
+},
+{
+"name": "ctype_digit",
+"cat": "misc",
+"sig": "ctype_digit(string $text): bool",
+"desc": "是否全为数字字符。",
+"ex": ""
+},
+{
+"name": "ctype_lower",
+"cat": "misc",
+"sig": "ctype_lower(string $text): bool",
+"desc": "是否全为小写字母。",
+"ex": ""
+},
+{
+"name": "ctype_punct",
+"cat": "misc",
+"sig": "ctype_punct(string $text): bool",
+"desc": "是否全为标点符号。",
+"ex": ""
+},
+{
+"name": "ctype_space",
+"cat": "misc",
+"sig": "ctype_space(string $text): bool",
+"desc": "是否全为空白字符。",
+"ex": ""
+},
+{
+"name": "ctype_upper",
+"cat": "misc",
+"sig": "ctype_upper(string $text): bool",
+"desc": "是否全为大写字母。",
+"ex": ""
+},
+{
+"name": "ctype_xdigit",
+"cat": "misc",
+"sig": "ctype_xdigit(string $text): bool",
+"desc": "是否全为十六进制字符。",
+"ex": ""
+},
+{
+"name": "date",
+"cat": "time",
+"sig": "date(string $format, ?int $timestamp = null): string",
+"desc": "按格式输出日期时间。",
+"ex": "date(\"Y-m-d H:i:s\");   // \"2026-12-30 12:00:00\""
+},
+{
+"name": "date_default_timezone_get",
+"cat": "time",
+"sig": "date_default_timezone_get(): string",
+"desc": "获取默认时区。",
+"ex": ""
+},
+{
+"name": "date_default_timezone_set",
+"cat": "time",
+"sig": "date_default_timezone_set(string $timezoneId): bool",
+"desc": "设置默认时区（如 \"Asia/Shanghai\"）。",
+"ex": ""
+},
+{
+"name": "debug_backtrace",
+"cat": "misc",
+"sig": "debug_backtrace(int $options = DEBUG_BACKTRACE_PROVIDE_OBJECT, int $limit = 0): array",
+"desc": "返回调用栈（phpc 中为空数组）。",
+"ex": ""
+},
+{
+"name": "debug_print_backtrace",
+"cat": "misc",
+"sig": "debug_print_backtrace(int $options = 0, int $limit = 0): void",
+"desc": "打印调用栈（占位实现）。",
+"ex": ""
+},
+{
+"name": "decbin",
+"cat": "math",
+"sig": "decbin(int $num): string",
+"desc": "整数转二进制字符串。",
+"ex": ""
+},
+{
+"name": "dechex",
+"cat": "math",
+"sig": "dechex(int $num): string",
+"desc": "整数转十六进制字符串。",
+"ex": ""
+},
+{
+"name": "decoct",
+"cat": "math",
+"sig": "decoct(int $num): string",
+"desc": "整数转八进制字符串。",
+"ex": ""
+},
+{
+"name": "define",
+"cat": "misc",
+"sig": "define(string $constant_name, mixed $value): bool",
+"desc": "定义常量（区分大小写）。",
+"ex": "define(\"APP_NAME\", \"phpc\");   echo APP_NAME;"
+},
+{
+"name": "defined",
+"cat": "misc",
+"sig": "defined(string $constant_name): bool",
+"desc": "判断常量是否已定义。",
+"ex": ""
+},
+{
+"name": "die",
+"cat": "output",
+"sig": "die(string|int $status = 0): void",
+"desc": "exit 的别名。",
+"ex": ""
+},
+{
+"name": "dirname",
+"cat": "file",
+"sig": "dirname(string $path, int $levels = 1): string",
+"desc": "返回路径中的目录部分。",
+"ex": ""
+},
+{
+"name": "disk_free_space",
+"cat": "file",
+"sig": "disk_free_space(string $directory): float|false",
+"desc": "返回目录所在磁盘可用空间。",
+"ex": ""
+},
+{
+"name": "disk_total_space",
+"cat": "file",
+"sig": "disk_total_space(string $directory): float|false",
+"desc": "返回磁盘总空间。",
+"ex": ""
+},
+{
+"name": "doubleval",
+"cat": "type",
+"sig": "doubleval(mixed $value): float",
+"desc": "floatval 的别名。",
+"ex": ""
+},
+{
+"name": "error_log",
+"cat": "type",
+"sig": "error_log(string $message): bool",
+"desc": "把消息写到标准错误（stderr）。",
+"ex": ""
+},
+{
+"name": "error_reporting",
+"cat": "type",
+"sig": "error_reporting(?int $level = null): int",
+"desc": "读取/设置错误报告级别（phpc 中恒返回 32767）。",
+"ex": ""
+},
+{
+"name": "escapeshellarg",
+"cat": "misc",
+"sig": "escapeshellarg(string $arg): string",
+"desc": "为 shell 参数加单引号转义。",
+"ex": ""
+},
+{
+"name": "escapeshellcmd",
+"cat": "misc",
+"sig": "escapeshellcmd(string $command): string",
+"desc": "转义 shell 元字符。",
+"ex": ""
+},
+{
+"name": "exit",
+"cat": "output",
+"sig": "exit(string|int $status = 0): void",
+"desc": "终止脚本执行，字符串会先输出，整数作为退出码。",
+"ex": ""
+},
+{
+"name": "explode",
+"cat": "math",
+"sig": "explode(string $separator, string $string, int $limit = PHP_INT_MAX): array",
+"desc": "按分隔符拆分字符串为数组。",
+"ex": "explode(\",\", \"a,b,c\");   // [\"a\",\"b\",\"c\"]"
+},
+{
+"name": "extension_loaded",
+"cat": "type",
+"sig": "extension_loaded(string $extension): bool",
+"desc": "判断扩展是否加载（phpc 中恒返回 true）。",
+"ex": ""
+},
+{
+"name": "fclose",
+"cat": "file",
+"sig": "fclose(resource $handle): bool",
+"desc": "关闭文件句柄。",
+"ex": ""
+},
+{
+"name": "fdiv",
+"cat": "math",
+"sig": "fdiv(float $num1, float $num2): float",
+"desc": "浮点除法（除数为 0 时返回 INF/-INF/NAN 而不报错）。",
+"ex": ""
+},
+{
+"name": "feof",
+"cat": "file",
+"sig": "feof(resource $handle): bool",
+"desc": "是否到达文件末尾。",
+"ex": ""
+},
+{
+"name": "fgetcsv",
+"cat": "file",
+"sig": "fgetcsv(resource $handle, ?int $length = null, string $separator = \",\", string $enclosure = \"\\\"\", string $escape = \"\\\\\"): array|false",
+"desc": "读取并解析一行 CSV。",
+"ex": ""
+},
+{
+"name": "fgets",
+"cat": "file",
+"sig": "fgets(resource $handle, ?int $length = null): string|false",
+"desc": "读取一行。",
+"ex": ""
+},
+{
+"name": "file",
+"cat": "file",
+"sig": "file(string $filename, int $flags = 0): array|false",
+"desc": "读取文件为按行组成的数组。",
+"ex": ""
+},
+{
+"name": "file_exists",
+"cat": "file",
+"sig": "file_exists(string $filename): bool",
+"desc": "判断文件或目录是否存在。",
+"ex": ""
+},
+{
+"name": "file_get_contents",
+"cat": "file",
+"sig": "file_get_contents(string $filename, bool $use_include_path = false, ?resource $context = null, int $offset = 0, ?int $length = null): string|false",
+"desc": "读取整个文件为字符串；传入 http(s) URL 时发起 HTTP GET 请求。",
+"ex": "$html = file_get_contents(\"http://example.com/\");"
+},
+{
+"name": "file_put_contents",
+"cat": "file",
+"sig": "file_put_contents(string $filename, mixed $data, int $flags = 0): int|false",
+"desc": "把字符串/数组写入文件，返回写入字节数。",
+"ex": "file_put_contents(\"a.txt\", \"hello\", FILE_APPEND);"
+},
+{
+"name": "filemtime",
+"cat": "file",
+"sig": "filemtime(string $filename): int|false",
+"desc": "文件最后修改时间戳。",
+"ex": ""
+},
+{
+"name": "filesize",
+"cat": "file",
+"sig": "filesize(string $filename): int|false",
+"desc": "文件大小（字节）。",
+"ex": ""
+},
+{
+"name": "filter_var",
+"cat": "type",
+"sig": "filter_var(mixed $value, int $filter = FILTER_DEFAULT, array|int $options = 0): mixed",
+"desc": "按过滤器校验/转换值（FILTER_VALIDATE_INT/BOOL/FLOAT/URL/IP）。",
+"ex": "filter_var(\"42\", 257);   // 42（257 = FILTER_VALIDATE_INT）"
+},
+{
+"name": "filter_var_array",
+"cat": "type",
+"sig": "filter_var_array(array $data, array|int $options = 0): array",
+"desc": "批量过滤（phpc 中为近似实现）。",
+"ex": ""
+},
+{
+"name": "floatval",
+"cat": "type",
+"sig": "floatval(mixed $value): float",
+"desc": "转为浮点数。",
+"ex": ""
+},
+{
+"name": "flock",
+"cat": "file",
+"sig": "flock(resource $handle, int $operation, &$would_block = null): bool",
+"desc": "文件锁（phpc 中为占位实现）。",
+"ex": ""
+},
+{
+"name": "floor",
+"cat": "math",
+"sig": "floor(int|float $num): float",
+"desc": "向下取整。",
+"ex": ""
+},
+{
+"name": "flush",
+"cat": "output",
+"sig": "flush(): void",
+"desc": "刷新输出缓冲（占位实现）。",
+"ex": ""
+},
+{
+"name": "fmod",
+"cat": "math",
+"sig": "fmod(float $num1, float $num2): float",
+"desc": "浮点取模。",
+"ex": ""
+},
+{
+"name": "fopen",
+"cat": "file",
+"sig": "fopen(string $filename, string $mode): resource|false",
+"desc": "打开文件，$mode 如 \"r\"/\"w\"/\"a\"/\"r+\"；以 \"http://\" 开头时发起 HTTP 请求。",
+"ex": "$fp = fopen(\"a.txt\", \"r\");"
+},
+{
+"name": "fputcsv",
+"cat": "file",
+"sig": "fputcsv(resource $handle, array $fields, string $separator = \",\", string $enclosure = \"\\\"\", string $escape = \"\\\\\", string $eol = \"\\n\"): int|false",
+"desc": "把数组写成一行 CSV。",
+"ex": ""
+},
+{
+"name": "fputs",
+"cat": "file",
+"sig": "fputs(resource $handle, string $data, ?int $length = null): int|false",
+"desc": "fwrite 的别名。",
+"ex": ""
+},
+{
+"name": "fread",
+"cat": "file",
+"sig": "fread(resource $handle, int $length): string|false",
+"desc": "读取指定字节数。",
+"ex": ""
+},
+{
+"name": "fseek",
+"cat": "file",
+"sig": "fseek(resource $handle, int $offset, int $whence = SEEK_SET): int",
+"desc": "移动文件指针。",
+"ex": ""
+},
+{
+"name": "ftell",
+"cat": "file",
+"sig": "ftell(resource $handle): int|false",
+"desc": "返回当前文件指针位置。",
+"ex": ""
+},
+{
+"name": "ftruncate",
+"cat": "file",
+"sig": "ftruncate(resource $handle, int $size): bool",
+"desc": "截断文件到指定大小。",
+"ex": ""
+},
+{
+"name": "func_get_args",
+"cat": "func",
+"sig": "func_get_args(): array",
+"desc": "在函数内部获取当前调用的全部参数。",
+"ex": ""
+},
+{
+"name": "func_num_args",
+"cat": "func",
+"sig": "func_num_args(): int",
+"desc": "在函数内部获取当前调用的参数个数。",
+"ex": ""
+},
+{
+"name": "function_exists",
+"cat": "func",
+"sig": "function_exists(string $function): bool",
+"desc": "判断函数是否已定义（含内置函数）。",
+"ex": ""
+},
+{
+"name": "fwrite",
+"cat": "file",
+"sig": "fwrite(resource $handle, string $data, ?int $length = null): int|false",
+"desc": "写入数据，返回写入字节数。",
+"ex": ""
+},
+{
+"name": "gc_collect_cycles",
+"cat": "type",
+"sig": "gc_collect_cycles(): int",
+"desc": "强制回收循环引用（占位实现）。",
+"ex": ""
+},
+{
+"name": "get_called_class",
+"cat": "class",
+"sig": "get_called_class(): string",
+"desc": "返回后期静态绑定调用的类名。",
+"ex": ""
+},
+{
+"name": "get_class",
+"cat": "class",
+"sig": "get_class(object $object = null): string",
+"desc": "返回对象所属类名。",
+"ex": ""
+},
+{
+"name": "get_class_methods",
+"cat": "class",
+"sig": "get_class_methods(object|string $object_or_class): array",
+"desc": "返回类的全部方法名。",
+"ex": ""
+},
+{
+"name": "get_class_vars",
+"cat": "class",
+"sig": "get_class_vars(string $class): array",
+"desc": "返回类的默认属性（phpc 中为空数组）。",
+"ex": ""
+},
+{
+"name": "get_debug_type",
+"cat": "type",
+"sig": "get_debug_type(mixed $value): string",
+"desc": "返回更精确的类型名（如类名）。",
+"ex": ""
+},
+{
+"name": "get_declared_classes",
+"cat": "class",
+"sig": "get_declared_classes(): array",
+"desc": "返回已声明的类名列表。",
+"ex": ""
+},
+{
+"name": "get_defined_constants",
+"cat": "class",
+"sig": "get_defined_constants(bool $categorize = false): array",
+"desc": "返回所有已定义常量。",
+"ex": ""
+},
+{
+"name": "get_defined_functions",
+"cat": "class",
+"sig": "get_defined_functions(): array",
+"desc": "返回已定义的函数列表。",
+"ex": ""
+},
+{
+"name": "get_html_translation_table",
+"cat": "hash",
+"sig": "get_html_translation_table(int $table = HTML_SPECIALCHARS, int $flags = ENT_QUOTES): array",
+"desc": "返回 HTML 转义表（phpc 中为空数组）。",
+"ex": ""
+},
+{
+"name": "get_include_path",
+"cat": "class",
+"sig": "get_include_path(): string",
+"desc": "返回 include 路径（phpc 中为空串）。",
+"ex": ""
+},
+{
+"name": "get_included_files",
+"cat": "class",
+"sig": "get_included_files(): array",
+"desc": "返回已 include 的文件列表。",
+"ex": ""
+},
+{
+"name": "get_loaded_extensions",
+"cat": "type",
+"sig": "get_loaded_extensions(): array",
+"desc": "返回已加载扩展（phpc 中为空数组）。",
+"ex": ""
+},
+{
+"name": "get_object_vars",
+"cat": "class",
+"sig": "get_object_vars(object $object): array",
+"desc": "返回对象可访问属性的数组。",
+"ex": ""
+},
+{
+"name": "get_parent_class",
+"cat": "class",
+"sig": "get_parent_class(object|string $object_or_class = null): string|false",
+"desc": "返回父类名。",
+"ex": ""
+},
+{
+"name": "get_required_files",
+"cat": "class",
+"sig": "get_required_files(): array",
+"desc": "get_included_files 的别名。",
+"ex": ""
+},
+{
+"name": "getcwd",
+"cat": "file",
+"sig": "getcwd(): string|false",
+"desc": "获取当前工作目录。",
+"ex": ""
+},
+{
+"name": "getdate",
+"cat": "time",
+"sig": "getdate(?int $timestamp = null): array",
+"desc": "返回日期字段数组（seconds/minutes/hours/mday/wday/mon/year/yday/weekday/0）。",
+"ex": ""
+},
+{
+"name": "getenv",
+"cat": "type",
+"sig": "getenv(?string $name = null): string|array|false",
+"desc": "读取环境变量；不传参数返回全部。",
+"ex": "$dbg = getenv(\"DEBUG\");"
+},
+{
+"name": "getmypid",
+"cat": "type",
+"sig": "getmypid(): int",
+"desc": "返回当前进程 PID。",
+"ex": ""
+},
+{
+"name": "getrandmax",
+"cat": "type",
+"sig": "getrandmax(): int",
+"desc": "rand 能返回的最大值。",
+"ex": ""
+},
+{
+"name": "gettimeofday",
+"cat": "time",
+"sig": "gettimeofday(bool $as_float = false): array|float",
+"desc": "返回当前时间细节（sec/usec/minuteswest/dsttime）。",
+"ex": ""
+},
+{
+"name": "gettype",
+"cat": "type",
+"sig": "gettype(mixed $value): string",
+"desc": "返回类型名（\"integer\"/\"double\"/\"string\"/\"boolean\"/\"array\"/\"object\"/\"NULL\"/\"resource\"）。",
+"ex": ""
+},
+{
+"name": "glob",
+"cat": "file",
+"sig": "glob(string $pattern): array|false",
+"desc": "按通配符匹配路径。",
+"ex": "glob(\"*.txt\");"
+},
+{
+"name": "gmdate",
+"cat": "time",
+"sig": "gmdate(string $format, ?int $timestamp = null): string",
+"desc": "同 date，但使用 UTC。",
+"ex": ""
+},
+{
+"name": "gmmktime",
+"cat": "time",
+"sig": "gmmktime(int $hour, ?int $minute = null, ?int $second = null, ?int $month = null, ?int $day = null, ?int $year = null): int|false",
+"desc": "同 mktime，但按 UTC。",
+"ex": ""
+},
+{
+"name": "gmstrftime",
+"cat": "time",
+"sig": "gmstrftime(string $format, ?int $timestamp = null): string",
+"desc": "同 strftime，但按 UTC。",
+"ex": ""
+},
+{
+"name": "hash",
+"cat": "hash",
+"sig": "hash(string $algo, string $data, bool $binary = false): string",
+"desc": "通用哈希，支持 md5 / sha1 / sha256。",
+"ex": "hash(\"sha256\", \"abc\");"
+},
+{
+"name": "hash_hmac",
+"cat": "hash",
+"sig": "hash_hmac(string $algo, string $data, string $key, bool $binary = false): string",
+"desc": "HMAC（phpc 中退化为普通 hash）。",
+"ex": ""
+},
+{
+"name": "header",
+"cat": "misc",
+"sig": "header(string $header, bool $replace = true, int $response_code = 0): void",
+"desc": "发送原始 HTTP 头（phpc 独立脚本中为占位实现；HTTP 服务器请返回数组）。",
+"ex": ""
+},
+{
+"name": "hebrev",
+"cat": "hash",
+"sig": "hebrev(string $string, int $max_chars_per_line = 0): string",
+"desc": "希伯来文文本转换（phpc 中为近似实现）。",
+"ex": ""
+},
+{
+"name": "hex2bin",
+"cat": "hash",
+"sig": "hex2bin(string $string): string|false",
+"desc": "十六进制字符串转二进制。",
+"ex": ""
+},
+{
+"name": "hexdec",
+"cat": "math",
+"sig": "hexdec(string $hex): int",
+"desc": "十六进制字符串转整数。",
+"ex": ""
+},
+{
+"name": "hrtime",
+"cat": "time",
+"sig": "hrtime(bool $as_number = false): int|array",
+"desc": "高精度单调时钟（纳秒）；$as_number=true 返回整数纳秒。",
+"ex": ""
+},
+{
+"name": "html_entity_decode",
+"cat": "hash",
+"sig": "html_entity_decode(string $string, int $flags = ENT_QUOTES, string $encoding = \"UTF-8\"): string",
+"desc": "htmlspecialchars/htmlentities 的逆操作。",
+"ex": ""
+},
+{
+"name": "htmlentities",
+"cat": "hash",
+"sig": "htmlentities(string $string, int $flags = ENT_QUOTES, string $encoding = \"UTF-8\"): string",
+"desc": "把所有适用字符转成 HTML 实体。",
+"ex": ""
+},
+{
+"name": "htmlspecialchars",
+"cat": "hash",
+"sig": "htmlspecialchars(string $string, int $flags = ENT_QUOTES, string $encoding = \"UTF-8\"): string",
+"desc": "把 & < > \" ' 转成 HTML 实体，输出用户输入到页面前必须调用。",
+"ex": "echo htmlspecialchars(\"<b>hi</b>\");   // &lt;b&gt;hi&lt;/b&gt;"
+},
+{
+"name": "htmlspecialchars_decode",
+"cat": "hash",
+"sig": "htmlspecialchars_decode(string $string, int $flags = ENT_QUOTES): string",
+"desc": "htmlspecialchars 的逆操作。",
+"ex": ""
+},
+{
+"name": "http_build_query",
+"cat": "hash",
+"sig": "http_build_query(array $data, string $numeric_prefix = \"\", string $separator = \"&\", int $encoding_type = PHP_QUERY_RFC1738): string",
+"desc": "把数组转成查询字符串。",
+"ex": "http_build_query([\"a\" => 1, \"b\" => \"x y\"]);   // \"a=1&b=x+y\""
+},
+{
+"name": "http_response_code",
+"cat": "misc",
+"sig": "http_response_code(int $response_code = 0): int|bool",
+"desc": "读取/设置 HTTP 响应码（phpc 中恒返回 200）。",
+"ex": ""
+},
+{
+"name": "hypot",
+"cat": "math",
+"sig": "hypot(float $x, float $y): float",
+"desc": "计算斜边 sqrt(x²+y²)。",
+"ex": ""
+},
+{
+"name": "implode",
+"cat": "array",
+"sig": "implode(string $separator, array $array): string",
+"desc": "用分隔符把数组元素连接成字符串（参数顺序也支持 (array, sep)）。",
+"ex": "implode(\"-\", [\"a\",\"b\"]);   // \"a-b\""
+},
+{
+"name": "in_array",
+"cat": "array",
+"sig": "in_array(mixed $needle, array $haystack, bool $strict = false): bool",
+"desc": "判断值是否存在于数组中。",
+"ex": "in_array(\"b\", [\"a\", \"b\"]);   // true"
+},
+{
+"name": "ini_get",
+"cat": "type",
+"sig": "ini_get(string $option): string",
+"desc": "读取配置项（phpc 中恒返回空串）。",
+"ex": ""
+},
+{
+"name": "ini_set",
+"cat": "type",
+"sig": "ini_set(string $option, string $value): string",
+"desc": "设置配置项（phpc 中为占位实现）。",
+"ex": ""
+},
+{
+"name": "intdiv",
+"cat": "math",
+"sig": "intdiv(int $dividend, int $divisor): int",
+"desc": "整数除法（丢弃余数）。",
+"ex": "intdiv(7, 2);   // 3"
+},
+{
+"name": "interface_exists",
+"cat": "class",
+"sig": "interface_exists(string $interface, bool $autoload = true): bool",
+"desc": "判断接口是否已定义。",
+"ex": ""
+},
+{
+"name": "intval",
+"cat": "type",
+"sig": "intval(mixed $value, int $base = 10): int",
+"desc": "转为整数。",
+"ex": "intval(\"42abc\");   // 42"
+},
+{
+"name": "is_a",
+"cat": "type",
+"sig": "is_a(mixed $object_or_class, string $class, bool $allow_string = false): bool",
+"desc": "判断对象是否属于某类或该类的子类。",
+"ex": ""
+},
+{
+"name": "is_array",
+"cat": "type",
+"sig": "is_array(mixed $value): bool",
+"desc": "是否为数组。",
+"ex": ""
+},
+{
+"name": "is_bool",
+"cat": "type",
+"sig": "is_bool(mixed $value): bool",
+"desc": "是否为布尔值。",
+"ex": ""
+},
+{
+"name": "is_callable",
+"cat": "type",
+"sig": "is_callable(mixed $value): bool",
+"desc": "是否可调用（函数名、闭包、[对象, 方法] 等）。",
+"ex": ""
+},
+{
+"name": "is_countable",
+"cat": "type",
+"sig": "is_countable(mixed $value): bool",
+"desc": "是否可 count。",
+"ex": ""
+},
+{
+"name": "is_dir",
+"cat": "type",
+"sig": "is_dir(string $filename): bool",
+"desc": "判断是否为目录。",
+"ex": ""
+},
+{
+"name": "is_double",
+"cat": "type",
+"sig": "is_double(mixed $value): bool",
+"desc": "is_float 的别名。",
+"ex": ""
+},
+{
+"name": "is_file",
+"cat": "type",
+"sig": "is_file(string $filename): bool",
+"desc": "判断是否为常规文件。",
+"ex": ""
+},
+{
+"name": "is_finite",
+"cat": "type",
+"sig": "is_finite(float $num): bool",
+"desc": "是否为有限值。",
+"ex": ""
+},
+{
+"name": "is_float",
+"cat": "type",
+"sig": "is_float(mixed $value): bool",
+"desc": "是否为浮点数。",
+"ex": ""
+},
+{
+"name": "is_infinite",
+"cat": "type",
+"sig": "is_infinite(float $num): bool",
+"desc": "是否为无穷大。",
+"ex": ""
+},
+{
+"name": "is_int",
+"cat": "type",
+"sig": "is_int(mixed $value): bool",
+"desc": "是否为整数。",
+"ex": ""
+},
+{
+"name": "is_integer",
+"cat": "type",
+"sig": "is_integer(mixed $value): bool",
+"desc": "is_int 的别名。",
+"ex": ""
+},
+{
+"name": "is_iterable",
+"cat": "type",
+"sig": "is_iterable(mixed $value): bool",
+"desc": "是否可迭代。",
+"ex": ""
+},
+{
+"name": "is_link",
+"cat": "type",
+"sig": "is_link(string $filename): bool",
+"desc": "是否为符号链接。",
+"ex": ""
+},
+{
+"name": "is_long",
+"cat": "type",
+"sig": "is_long(mixed $value): bool",
+"desc": "is_int 的别名。",
+"ex": ""
+},
+{
+"name": "is_nan",
+"cat": "type",
+"sig": "is_nan(float $num): bool",
+"desc": "是否为 NAN。",
+"ex": ""
+},
+{
+"name": "is_null",
+"cat": "type",
+"sig": "is_null(mixed $value): bool",
+"desc": "是否为 null。",
+"ex": ""
+},
+{
+"name": "is_numeric",
+"cat": "type",
+"sig": "is_numeric(mixed $value): bool",
+"desc": "是否为数字或数字字符串。",
+"ex": "is_numeric(\"3.14\");   // true"
+},
+{
+"name": "is_object",
+"cat": "type",
+"sig": "is_object(mixed $value): bool",
+"desc": "是否为对象。",
+"ex": ""
+},
+{
+"name": "is_readable",
+"cat": "type",
+"sig": "is_readable(string $filename): bool",
+"desc": "是否可读。",
+"ex": ""
+},
+{
+"name": "is_scalar",
+"cat": "type",
+"sig": "is_scalar(mixed $value): bool",
+"desc": "是否为标量（int/float/string/bool）。",
+"ex": ""
+},
+{
+"name": "is_string",
+"cat": "type",
+"sig": "is_string(mixed $value): bool",
+"desc": "是否为字符串。",
+"ex": ""
+},
+{
+"name": "is_subclass_of",
+"cat": "type",
+"sig": "is_subclass_of(mixed $object_or_class, string $class, bool $allow_string = true): bool",
+"desc": "判断是否为某类的子类。",
+"ex": ""
+},
+{
+"name": "is_uploaded_file",
+"cat": "type",
+"sig": "is_uploaded_file(string $filename): bool",
+"desc": "判断文件是否为上传文件（phpc 中恒返回 false）。",
+"ex": ""
+},
+{
+"name": "is_writable",
+"cat": "type",
+"sig": "is_writable(string $filename): bool",
+"desc": "是否可写。",
+"ex": ""
+},
+{
+"name": "is_writeable",
+"cat": "type",
+"sig": "is_writeable(string $filename): bool",
+"desc": "is_writable 的别名。",
+"ex": ""
+},
+{
+"name": "iterator_count",
+"cat": "array",
+"sig": "iterator_count(Traversable $iterator): int",
+"desc": "统计迭代器元素个数。",
+"ex": ""
+},
+{
+"name": "iterator_to_array",
+"cat": "array",
+"sig": "iterator_to_array(Traversable $iterator, bool $preserve_keys = true): array",
+"desc": "迭代器转数组。",
+"ex": ""
+},
+{
+"name": "join",
+"cat": "array",
+"sig": "join(string $separator, array $array): string",
+"desc": "implode 的别名。",
+"ex": ""
+},
+{
+"name": "json_decode",
+"cat": "json",
+"sig": "json_decode(string $json, ?bool $associative = null, int $depth = 512, int $flags = 0): mixed",
+"desc": "解析 JSON 字符串；$associative 为 true 时关联数组形式，默认返回对象。",
+"ex": "$data = json_decode('{\"a\":1}', true);   // [\"a\" => 1]"
+},
+{
+"name": "json_encode",
+"cat": "json",
+"sig": "json_encode(mixed $value, int $flags = 0, int $depth = 512): string|false",
+"desc": "把 PHP 值编码为 JSON 字符串；支持 JSON_PRETTY_PRINT(128)、JSON_UNESCAPED_UNICODE(256)、JSON_UNESCAPED_SLASHES(64)。",
+"ex": "json_encode([\"a\" => 1, \"b\" => \"中文\"], JSON_UNESCAPED_UNICODE);"
+},
+{
+"name": "json_last_error",
+"cat": "json",
+"sig": "json_last_error(): int",
+"desc": "最近一次 JSON 操作的错误码（phpc 中恒为 0）。",
+"ex": ""
+},
+{
+"name": "json_last_error_msg",
+"cat": "json",
+"sig": "json_last_error_msg(): string",
+"desc": "最近一次 JSON 操作的错误信息。",
+"ex": ""
+},
+{
+"name": "key_exists",
+"cat": "array",
+"sig": "key_exists(string|int $key, array $array): bool",
+"desc": "array_key_exists 的别名。",
+"ex": ""
+},
+{
+"name": "krsort",
+"cat": "array",
+"sig": "krsort(array &$array, int $flags = SORT_REGULAR): bool",
+"desc": "按键名降序排序。",
+"ex": ""
+},
+{
+"name": "ksort",
+"cat": "array",
+"sig": "ksort(array &$array, int $flags = SORT_REGULAR): bool",
+"desc": "按键名升序排序。",
+"ex": ""
+},
+{
+"name": "lcfirst",
+"cat": "string",
+"sig": "lcfirst(string $str): string",
+"desc": "首字母小写。",
+"ex": ""
+},
+{
+"name": "lcg_value",
+"cat": "type",
+"sig": "lcg_value(): float",
+"desc": "返回 [0, 1) 之间的伪随机浮点数。",
+"ex": ""
+},
+{
+"name": "levenshtein",
+"cat": "math",
+"sig": "levenshtein(string $a, string $b): int",
+"desc": "计算两个字符串的编辑距离。",
+"ex": ""
+},
+{
+"name": "link",
+"cat": "file",
+"sig": "link(string $target, string $link): bool",
+"desc": "创建硬链接。",
+"ex": ""
+},
+{
+"name": "localeconv",
+"cat": "math",
+"sig": "localeconv(): array",
+"desc": "返回数字/货币格式信息（phpc 中为空数组）。",
+"ex": ""
+},
+{
+"name": "log",
+"cat": "math",
+"sig": "log(float $num, float $base = M_E): float",
+"desc": "对数（默认自然对数）。",
+"ex": ""
+},
+{
+"name": "ltrim",
+"cat": "string",
+"sig": "ltrim(string $str, string $characters = \" \\t\\n\\r\\0\\x0B\"): string",
+"desc": "只去掉左侧空白。",
+"ex": ""
+},
+{
+"name": "max",
+"cat": "math",
+"sig": "max(mixed ...$values): mixed",
+"desc": "取最大值（可传多个值或一个数组）。",
+"ex": "max([3, 1, 2]);   // 3"
+},
+{
+"name": "mb_convert_case",
+"cat": "mb",
+"sig": "mb_convert_case(string $str, int $mode, ?string $encoding = null): string",
+"desc": "按模式转换大小写（MB_CASE_UPPER / LOWER / TITLE）。",
+"ex": ""
+},
+{
+"name": "mb_detect_encoding",
+"cat": "mb",
+"sig": "mb_detect_encoding(string $str, mixed $encodings = null, bool $strict = false): string|false",
+"desc": "检测字符串编码（phpc 恒返回 UTF-8）。",
+"ex": ""
+},
+{
+"name": "mb_internal_encoding",
+"cat": "mb",
+"sig": "mb_internal_encoding(?string $encoding = null): string",
+"desc": "读取/设置多字节内部编码（phpc 恒为 UTF-8）。",
+"ex": ""
+},
+{
+"name": "mb_str_split",
+"cat": "mb",
+"sig": "mb_str_split(string $str, int $length = 1, ?string $encoding = null): array",
+"desc": "按字符切分字符串。",
+"ex": ""
+},
+{
+"name": "mb_strlen",
+"cat": "mb",
+"sig": "mb_strlen(string $str, ?string $encoding = null): int",
+"desc": "按字符（UTF-8 码点）计数。",
+"ex": "mb_strlen(\"你好\");   // 2"
+},
+{
+"name": "mb_strpos",
+"cat": "mb",
+"sig": "mb_strpos(string $haystack, string $needle, int $offset = 0, ?string $encoding = null): int|false",
+"desc": "按字符位置查找子串。",
+"ex": ""
+},
+{
+"name": "mb_strrev",
+"cat": "mb",
+"sig": "mb_strrev(string $str): string",
+"desc": "反转 UTF-8 字符串（不会截断多字节字符）。",
+"ex": ""
+},
+{
+"name": "mb_strtolower",
+"cat": "mb",
+"sig": "mb_strtolower(string $str, ?string $encoding = null): string",
+"desc": "UTF-8 转小写。",
+"ex": ""
+},
+{
+"name": "mb_strtoupper",
+"cat": "mb",
+"sig": "mb_strtoupper(string $str, ?string $encoding = null): string",
+"desc": "UTF-8 转大写。",
+"ex": ""
+},
+{
+"name": "mb_strwidth",
+"cat": "mb",
+"sig": "mb_strwidth(string $str): int",
+"desc": "计算字符串显示宽度（全角算 2）。",
+"ex": ""
+},
+{
+"name": "mb_substr",
+"cat": "mb",
+"sig": "mb_substr(string $str, int $start, ?int $length = null, ?string $encoding = null): string",
+"desc": "按字符截取子串。",
+"ex": "mb_substr(\"你好世界\", 1, 2);   // \"好世\""
+},
+{
+"name": "mb_substr_count",
+"cat": "mb",
+"sig": "mb_substr_count(string $haystack, string $needle): int",
+"desc": "统计子串出现次数（多字节安全）。",
+"ex": ""
+},
+{
+"name": "md5",
+"cat": "hash",
+"sig": "md5(string $string, bool $binary = false): string",
+"desc": "计算 MD5 摘要（32 位十六进制，或 $binary=true 时 16 字节原始串）。",
+"ex": "md5(\"hello\");   // 5d41402abc4b2a76b9719d911017c592"
+},
+{
+"name": "md5_file",
+"cat": "hash",
+"sig": "md5_file(string $filename, bool $binary = false): string|false",
+"desc": "计算文件的 MD5。",
+"ex": ""
+},
+{
+"name": "memory_get_peak_usage",
+"cat": "type",
+"sig": "memory_get_peak_usage(bool $real_usage = false): int",
+"desc": "返回内存峰值（phpc 中恒返回 0）。",
+"ex": ""
+},
+{
+"name": "memory_get_usage",
+"cat": "type",
+"sig": "memory_get_usage(bool $real_usage = false): int",
+"desc": "返回当前内存占用（phpc 中恒返回 0）。",
+"ex": ""
+},
+{
+"name": "metaphone",
+"cat": "math",
+"sig": "metaphone(string $str, int $max_phonemes = 0): string",
+"desc": "返回字符串的 Metaphone 语音键。",
+"ex": ""
+},
+{
+"name": "method_exists",
+"cat": "class",
+"sig": "method_exists(object|string $object_or_class, string $method): bool",
+"desc": "判断类/对象是否有指定方法。",
+"ex": ""
+},
+{
+"name": "microtime",
+"cat": "time",
+"sig": "microtime(bool $as_float = false): string|float",
+"desc": "返回当前时间戳（含微秒）；$as_float=true 返回 float 秒。",
+"ex": "$t = microtime(true);   // 用于计时"
+},
+{
+"name": "min",
+"cat": "math",
+"sig": "min(mixed ...$values): mixed",
+"desc": "取最小值。",
+"ex": ""
+},
+{
+"name": "mkdir",
+"cat": "file",
+"sig": "mkdir(string $directory, int $permissions = 0777, bool $recursive = false): bool",
+"desc": "创建目录。",
+"ex": ""
+},
+{
+"name": "mktime",
+"cat": "time",
+"sig": "mktime(int $hour, ?int $minute = null, ?int $second = null, ?int $month = null, ?int $day = null, ?int $year = null): int|false",
+"desc": "按各字段构造时间戳。",
+"ex": ""
+},
+{
+"name": "move_uploaded_file",
+"cat": "file",
+"sig": "move_uploaded_file(string $from, string $to): bool",
+"desc": "移动上传文件（phpc 中恒返回 false）。",
+"ex": ""
+},
+{
+"name": "mt_getrandmax",
+"cat": "type",
+"sig": "mt_getrandmax(): int",
+"desc": "mt_rand 能返回的最大值。",
+"ex": ""
+},
+{
+"name": "mt_rand",
+"cat": "type",
+"sig": "mt_rand(int $min = 0, int $max = mt_getrandmax()): int",
+"desc": "返回随机整数（Mersenne Twister 别名）。",
+"ex": ""
+},
+{
+"name": "mt_srand",
+"cat": "type",
+"sig": "mt_srand(?int $seed = null, int $mode = MT_RAND_MT19937): void",
+"desc": "设置 mt_rand 的随机种子。",
+"ex": ""
+},
+{
+"name": "natcasesort",
+"cat": "array",
+"sig": "natcasesort(array &$array): bool",
+"desc": "按自然顺序、不区分大小写排序。",
+"ex": ""
+},
+{
+"name": "natsort",
+"cat": "array",
+"sig": "natsort(array &$array): bool",
+"desc": "按自然顺序排序（保留键）。",
+"ex": ""
+},
+{
+"name": "nl2br",
+"cat": "hash",
+"sig": "nl2br(string $string, bool $use_xhtml = true): string",
+"desc": "把换行符前的文本转换成 <br>。",
+"ex": ""
+},
+{
+"name": "nl_langinfo",
+"cat": "math",
+"sig": "nl_langinfo(int $item): string",
+"desc": "语言环境信息（phpc 中恒返回空串）。",
+"ex": ""
+},
+{
+"name": "number_format",
+"cat": "string",
+"sig": "number_format(float $num, int $decimals = 0, string $dec_point = \".\", string $thousands_sep = \",\"): string",
+"desc": "格式化数字（千分位分组）。",
+"ex": "number_format(1234567.891, 2);   // \"1,234,567.89\""
+},
+{
+"name": "ob_end_clean",
+"cat": "output",
+"sig": "ob_end_clean(): bool",
+"desc": "清空并关闭当前缓冲区。",
+"ex": ""
+},
+{
+"name": "ob_end_flush",
+"cat": "output",
+"sig": "ob_end_flush(): bool",
+"desc": "输出并关闭当前缓冲区。",
+"ex": ""
+},
+{
+"name": "ob_get_clean",
+"cat": "output",
+"sig": "ob_get_clean(): string|false",
+"desc": "返回并清空/关闭当前缓冲区。",
+"ex": ""
+},
+{
+"name": "ob_get_contents",
+"cat": "output",
+"sig": "ob_get_contents(): string|false",
+"desc": "返回当前缓冲区内容。",
+"ex": ""
+},
+{
+"name": "ob_get_level",
+"cat": "output",
+"sig": "ob_get_level(): int",
+"desc": "返回当前缓冲区嵌套层级。",
+"ex": ""
+},
+{
+"name": "ob_start",
+"cat": "output",
+"sig": "ob_start(?callable $callback = null): bool",
+"desc": "开启输出缓冲。",
+"ex": "ob_start(); echo \"x\"; $s = ob_get_clean();"
+},
+{
+"name": "octdec",
+"cat": "math",
+"sig": "octdec(string $octal): int",
+"desc": "八进制字符串转整数。",
+"ex": ""
+},
+{
+"name": "ord",
+"cat": "string",
+"sig": "ord(string $char): int",
+"desc": "返回字符的 ASCII 码。",
+"ex": "ord(\"A\");   // 65"
+},
+{
+"name": "pack",
+"cat": "hash",
+"sig": "pack(string $format, mixed ...$values): string",
+"desc": "按格式把值打包为二进制字符串。",
+"ex": "bin2hex(pack(\"N\", 1));   // \"00000001\""
+},
+{
+"name": "parse_str",
+"cat": "hash",
+"sig": "parse_str(string $string, array &$result): void",
+"desc": "把查询字符串解析到数组变量。",
+"ex": "parse_str(\"a=1&b=2\", $out);"
+},
+{
+"name": "parse_url",
+"cat": "hash",
+"sig": "parse_url(string $url, int $component = -1): array|string|int|null|false",
+"desc": "解析 URL，返回 scheme/host/port/path/query/fragment 等。",
+"ex": "parse_url(\"https://a.com/p?x=1\");   // [\"scheme\"=>\"https\",...]"
+},
+{
+"name": "password_hash",
+"cat": "hash",
+"sig": "password_hash(string $password, int|string $algo = PASSWORD_DEFAULT): string",
+"desc": "生成密码哈希（phpc 自定义格式 \"$phpc$\"+sha256，仅用于 phpc 内部校验）。",
+"ex": "$h = password_hash(\"secret\");"
+},
+{
+"name": "password_verify",
+"cat": "hash",
+"sig": "password_verify(string $password, string $hash): bool",
+"desc": "校验密码与 password_hash 的结果是否匹配。",
+"ex": "password_verify(\"secret\", $h);   // true"
+},
+{
+"name": "pathinfo",
+"cat": "file",
+"sig": "pathinfo(string $path, int $flags = PATHINFO_ALL): array|string",
+"desc": "返回路径信息（dirname/basename/extension/filename）。",
+"ex": "pathinfo(\"/a/b/c.txt\");"
+},
+{
+"name": "php_ini_loaded_file",
+"cat": "misc",
+"sig": "php_ini_loaded_file(): string|false",
+"desc": "返回加载的 php.ini 路径（phpc 中返回 false）。",
+"ex": ""
+},
+{
+"name": "php_sapi_name",
+"cat": "type",
+"sig": "php_sapi_name(): string",
+"desc": "返回 SAPI 名称（phpc 返回 \"cli\"）。",
+"ex": ""
+},
+{
+"name": "php_uname",
+"cat": "type",
+"sig": "php_uname(): string",
+"desc": "返回系统信息字符串。",
+"ex": ""
+},
+{
+"name": "phpcredits",
+"cat": "type",
+"sig": "phpcredits(int $flags = CREDITS_ALL): bool",
+"desc": "输出鸣谢信息（占位实现）。",
+"ex": ""
+},
+{
+"name": "phpinfo",
+"cat": "type",
+"sig": "phpinfo(int $flags = INFO_ALL): bool",
+"desc": "输出环境信息（phpc 中为占位实现）。",
+"ex": ""
+},
+{
+"name": "phpversion",
+"cat": "type",
+"sig": "phpversion(): string",
+"desc": "返回 PHP 版本（phpc 返回 \"8.3.0-phpc\"）。",
+"ex": ""
+},
+{
+"name": "pi",
+"cat": "math",
+"sig": "pi(): float",
+"desc": "返回圆周率 π。",
+"ex": ""
+},
+{
+"name": "pow",
+"cat": "math",
+"sig": "pow(int|float $base, int|float $exp): int|float",
+"desc": "幂运算（与 ** 相同）。",
+"ex": ""
+},
+{
+"name": "preg_grep",
+"cat": "regex",
+"sig": "preg_grep(string $pattern, array $array, int $flags = 0): array|false",
+"desc": "返回匹配正则的数组元素。",
+"ex": ""
+},
+{
+"name": "preg_last_error",
+"cat": "regex",
+"sig": "preg_last_error(): int",
+"desc": "最近一次正则错误码（恒为 0）。",
+"ex": ""
+},
+{
+"name": "preg_last_error_msg",
+"cat": "regex",
+"sig": "preg_last_error_msg(): string",
+"desc": "最近一次正则错误信息。",
+"ex": ""
+},
+{
+"name": "preg_match",
+"cat": "regex",
+"sig": "preg_match(string $pattern, string $subject, &$matches = null, int $flags = 0, int $offset = 0): int|false",
+"desc": "执行一次正则匹配，$matches 返回捕获组，返回 1/0/false。",
+"ex": "preg_match(\"/(\\d+)/\", \"a12b\", $m);   // 1，$m[1] = \"12\""
+},
+{
+"name": "preg_match_all",
+"cat": "regex",
+"sig": "preg_match_all(string $pattern, string $subject, &$matches = null, int $flags = 0, int $offset = 0): int|false",
+"desc": "执行全局正则匹配，返回匹配总数。",
+"ex": ""
+},
+{
+"name": "preg_quote",
+"cat": "regex",
+"sig": "preg_quote(string $str, ?string $delimiter = null): string",
+"desc": "转义正则元字符。",
+"ex": ""
+},
+{
+"name": "preg_replace",
+"cat": "regex",
+"sig": "preg_replace(string|array $pattern, string|array $replacement, string|array $subject, int $limit = -1, &$count = null): string|array",
+"desc": "正则替换，支持 $1 / \\1 反向引用。",
+"ex": "preg_replace(\"/\\s+/\", \" \", \"a   b\");   // \"a b\""
+},
+{
+"name": "preg_replace_callback",
+"cat": "regex",
+"sig": "preg_replace_callback(string|array $pattern, callable $callback, string|array $subject, int $limit = -1): string|array",
+"desc": "用回调的返回值替换正则匹配。",
+"ex": "preg_replace_callback(\"/\\d+/\", fn($m) => $m[0] * 2, \"a1b22\");   // \"a2b44\""
+},
+{
+"name": "preg_split",
+"cat": "regex",
+"sig": "preg_split(string $pattern, string $subject, int $limit = -1, int $flags = 0): array|false",
+"desc": "用正则拆分字符串。",
+"ex": "preg_split(\"/[,;]/\", \"a,b;c\");   // [\"a\",\"b\",\"c\"]"
+},
+{
+"name": "print_r",
+"cat": "type",
+"sig": "print_r(mixed $value, bool $return = false): string|bool",
+"desc": "以易读格式打印数组/对象；$return=true 时返回字符串。",
+"ex": "echo print_r([1, 2], true);"
+},
+{
+"name": "printf",
+"cat": "output",
+"sig": "printf(string $format, mixed ...$values): int",
+"desc": "同 sprintf，但直接输出到标准输出，返回输出长度。",
+"ex": ""
+},
+{
+"name": "property_exists",
+"cat": "class",
+"sig": "property_exists(object|string $object_or_class, string $property): bool",
+"desc": "判断类/对象是否有指定属性。",
+"ex": ""
+},
+{
+"name": "putenv",
+"cat": "type",
+"sig": "putenv(string $assignment): bool",
+"desc": "设置环境变量，格式 \"KEY=VALUE\"。",
+"ex": ""
+},
+{
+"name": "quoted_printable_encode",
+"cat": "hash",
+"sig": "quoted_printable_encode(string $string): string",
+"desc": "quoted-printable 编码。",
+"ex": ""
+},
+{
+"name": "rand",
+"cat": "type",
+"sig": "rand(int $min = 0, int $max = getrandmax()): int",
+"desc": "返回随机整数（含两端）。",
+"ex": "$n = rand(1, 100);"
+},
+{
+"name": "random_bytes",
+"cat": "hash",
+"sig": "random_bytes(int $length): string",
+"desc": "加密安全的随机字节串。",
+"ex": "bin2hex(random_bytes(8));   // 16 位随机十六进制"
+},
+{
+"name": "random_int",
+"cat": "hash",
+"sig": "random_int(int $min, int $max): int",
+"desc": "加密安全的随机整数（含两端）。",
+"ex": "random_int(1, 6);   // 骰子"
+},
+{
+"name": "range",
+"cat": "array",
+"sig": "range(int|float|string $start, int|float|string $end, int|float $step = 1): array",
+"desc": "生成指定范围的数组。",
+"ex": "range(1, 5);   // [1,2,3,4,5]   range(\"a\", \"c\");   // [\"a\",\"b\",\"c\"]"
+},
+{
+"name": "rawurldecode",
+"cat": "hash",
+"sig": "rawurldecode(string $string): string",
+"desc": "RFC 3986 URL 解码。",
+"ex": ""
+},
+{
+"name": "rawurlencode",
+"cat": "hash",
+"sig": "rawurlencode(string $string): string",
+"desc": "RFC 3986 URL 编码（空格转 %20）。",
+"ex": ""
+},
+{
+"name": "readfile",
+"cat": "file",
+"sig": "readfile(string $filename): int|false",
+"desc": "读取文件并直接输出内容。",
+"ex": ""
+},
+{
+"name": "readlink",
+"cat": "file",
+"sig": "readlink(string $path): string|false",
+"desc": "读取符号链接目标。",
+"ex": ""
+},
+{
+"name": "realpath",
+"cat": "file",
+"sig": "realpath(string $path): string|false",
+"desc": "返回规范化的绝对路径。",
+"ex": ""
+},
+{
+"name": "realpath_cache_get",
+"cat": "file",
+"sig": "realpath_cache_get(): array",
+"desc": "返回 realpath 缓存（phpc 中为空数组）。",
+"ex": ""
+},
+{
+"name": "register_shutdown_function",
+"cat": "func",
+"sig": "register_shutdown_function(callable $callback, mixed ...$args): void",
+"desc": "注册脚本结束时的回调（占位实现）。",
+"ex": ""
+},
+{
+"name": "rename",
+"cat": "file",
+"sig": "rename(string $from, string $to): bool",
+"desc": "重命名/移动文件。",
+"ex": ""
+},
+{
+"name": "rewind",
+"cat": "file",
+"sig": "rewind(resource $handle): bool",
+"desc": "把文件指针移到开头。",
+"ex": ""
+},
+{
+"name": "rmdir",
+"cat": "file",
+"sig": "rmdir(string $directory): bool",
+"desc": "删除空目录。",
+"ex": ""
+},
+{
+"name": "round",
+"cat": "math",
+"sig": "round(int|float $num, int $precision = 0, int $mode = PHP_ROUND_HALF_UP): float",
+"desc": "四舍五入到指定小数位。",
+"ex": "round(3.14159, 2);   // 3.14"
+},
+{
+"name": "rsort",
+"cat": "array",
+"sig": "rsort(array &$array, int $flags = SORT_REGULAR): bool",
+"desc": "降序排序（重置键）。",
+"ex": ""
+},
+{
+"name": "rtrim",
+"cat": "string",
+"sig": "rtrim(string $str, string $characters = \" \\t\\n\\r\\0\\x0B\"): string",
+"desc": "只去掉右侧空白。",
+"ex": ""
+},
+{
+"name": "scandir",
+"cat": "file",
+"sig": "scandir(string $directory): array|false",
+"desc": "列出目录内容（含 \".\" 与 \"..\"）。",
+"ex": ""
+},
+{
+"name": "serialize",
+"cat": "type",
+"sig": "serialize(mixed $value): string",
+"desc": "把值序列化为字符串（可用于存储/传递）。",
+"ex": "$s = serialize([\"a\" => 1]);"
+},
+{
+"name": "session_destroy",
+"cat": "misc",
+"sig": "session_destroy(): bool",
+"desc": "销毁会话（phpc 中为占位实现）。",
+"ex": ""
+},
+{
+"name": "session_id",
+"cat": "misc",
+"sig": "session_id(?string $id = null): string",
+"desc": "读取/设置会话 ID（phpc 中恒返回空串）。",
+"ex": ""
+},
+{
+"name": "session_start",
+"cat": "misc",
+"sig": "session_start(): bool",
+"desc": "启动会话（phpc 中为占位实现）。",
+"ex": ""
+},
+{
+"name": "set_error_handler",
+"cat": "type",
+"sig": "set_error_handler(?callable $callback): ?callable",
+"desc": "注册错误处理器（phpc 中为占位实现）。",
+"ex": ""
+},
+{
+"name": "set_include_path",
+"cat": "class",
+"sig": "set_include_path(string $include_path): string",
+"desc": "设置 include 路径（占位实现）。",
+"ex": ""
+},
+{
+"name": "setcookie",
+"cat": "misc",
+"sig": "setcookie(string $name, string $value = \"\", int $expires = 0, string $path = \"\", string $domain = \"\", bool $secure = false, bool $httponly = false): bool",
+"desc": "设置 Cookie（phpc 中为占位实现；HTTP 服务器请用 Set-Cookie 响应头）。",
+"ex": ""
+},
+{
+"name": "setlocale",
+"cat": "math",
+"sig": "setlocale(int $category, string $locales, string ...$rest): string",
+"desc": "设置区域设置（phpc 中恒返回 \"C\"）。",
+"ex": ""
+},
+{
+"name": "settype",
+"cat": "type",
+"sig": "settype(mixed &$var, string $type): bool",
+"desc": "原地转换变量类型（\"int\"/\"float\"/\"string\"/\"bool\"/\"array\"/\"null\"）。",
+"ex": ""
+},
+{
+"name": "sha1",
+"cat": "hash",
+"sig": "sha1(string $string, bool $binary = false): string",
+"desc": "计算 SHA-1 摘要。",
+"ex": ""
+},
+{
+"name": "sha1_file",
+"cat": "hash",
+"sig": "sha1_file(string $filename, bool $binary = false): string|false",
+"desc": "计算文件的 SHA-1。",
+"ex": ""
+},
+{
+"name": "sha256",
+"cat": "hash",
+"sig": "sha256(string $string, bool $binary = false): string",
+"desc": "计算 SHA-256 摘要（64 位十六进制）。",
+"ex": ""
+},
+{
+"name": "shuffle",
+"cat": "array",
+"sig": "shuffle(array &$array): bool",
+"desc": "随机打乱数组并重置键。",
+"ex": ""
+},
+{
+"name": "similar_text",
+"cat": "math",
+"sig": "similar_text(string $a, string $b, &$percent = null): int",
+"desc": "计算两个字符串的相似度（返回相同字符数，$percent 为百分比）。",
+"ex": ""
+},
+{
+"name": "sizeof",
+"cat": "array",
+"sig": "sizeof(array $value): int",
+"desc": "count 的别名。",
+"ex": ""
+},
+{
+"name": "sleep",
+"cat": "misc",
+"sig": "sleep(int $seconds): int",
+"desc": "休眠指定秒数；在协程/HTTP 请求中会释放 VM 锁让其他任务继续。",
+"ex": "sleep(1);   // 等待 1 秒"
+},
+{
+"name": "sort",
+"cat": "array",
+"sig": "sort(array &$array, int $flags = SORT_REGULAR): bool",
+"desc": "升序排序（重置键）。",
+"ex": "$a = [3, 1, 2]; sort($a);   // [1, 2, 3]"
+},
+{
+"name": "soundex",
+"cat": "math",
+"sig": "soundex(string $str): string",
+"desc": "返回字符串的 Soundex 语音键。",
+"ex": ""
+},
+{
+"name": "spl_autoload_register",
+"cat": "func",
+"sig": "spl_autoload_register(?callable $callback = null, bool $throw = true, bool $prepend = false): bool",
+"desc": "注册自动加载函数（占位实现）。",
+"ex": ""
+},
+{
+"name": "spl_object_hash",
+"cat": "class",
+"sig": "spl_object_hash(object $object): string",
+"desc": "返回对象的唯一哈希字符串。",
+"ex": ""
+},
+{
+"name": "spl_object_id",
+"cat": "class",
+"sig": "spl_object_id(object $object): int",
+"desc": "返回对象的唯一整数 ID。",
+"ex": ""
+},
+{
+"name": "sprintf",
+"cat": "output",
+"sig": "sprintf(string $format, mixed ...$values): string",
+"desc": "按格式字符串格式化输出（%s %d %f %x 等）。",
+"ex": "sprintf(\"%s=%d\", \"n\", 3);   // \"n=3\""
+},
+{
+"name": "srand",
+"cat": "type",
+"sig": "srand(?int $seed = null): void",
+"desc": "设置 rand 的随机种子。",
+"ex": ""
+},
+{
+"name": "sscanf",
+"cat": "misc",
+"sig": "sscanf(string $string, string $format, mixed &...$vars): array|int",
+"desc": "按格式解析字符串（类似 C 的 sscanf）。",
+"ex": ""
+},
+{
+"name": "str_contains",
+"cat": "string",
+"sig": "str_contains(string $haystack, string $needle): bool",
+"desc": "判断字符串是否包含子串（空串返回 true）。",
+"ex": "str_contains(\"hello\", \"ell\");   // true"
+},
+{
+"name": "str_ends_with",
+"cat": "string",
+"sig": "str_ends_with(string $haystack, string $needle): bool",
+"desc": "判断字符串是否以指定后缀结尾。",
+"ex": ""
+},
+{
+"name": "str_getcsv",
+"cat": "string",
+"sig": "str_getcsv(string $string, string $separator = \",\", string $enclosure = \"\\\"\", string $escape = \"\\\\\"): array",
+"desc": "把一行 CSV 字符串解析为数组。",
+"ex": ""
+},
+{
+"name": "str_ireplace",
+"cat": "string",
+"sig": "str_ireplace(mixed $search, mixed $replace, mixed $subject, &$count = null): string|array",
+"desc": "str_replace 的不区分大小写版本。",
+"ex": ""
+},
+{
+"name": "str_pad",
+"cat": "string",
+"sig": "str_pad(string $str, int $length, string $pad = \" \", int $type = STR_PAD_RIGHT): string",
+"desc": "在字符串左侧、右侧或两端填充到指定长度。",
+"ex": "str_pad(\"7\", 3, \"0\", STR_PAD_LEFT);   // \"007\""
+},
+{
+"name": "str_repeat",
+"cat": "string",
+"sig": "str_repeat(string $str, int $times): string",
+"desc": "重复字符串 $times 次。",
+"ex": "str_repeat(\"ab\", 3);   // \"ababab\""
+},
+{
+"name": "str_replace",
+"cat": "string",
+"sig": "str_replace(mixed $search, mixed $replace, mixed $subject, &$count = null): string|array",
+"desc": "替换子串，$search 可为数组；$subject 为数组时逐项替换。",
+"ex": "str_replace(\"world\", \"phpc\", \"hello world\");   // \"hello phpc\""
+},
+{
+"name": "str_rot13",
+"cat": "string",
+"sig": "str_rot13(string $str): string",
+"desc": "ROT13 混淆（可逆）。",
+"ex": ""
+},
+{
+"name": "str_shuffle",
+"cat": "string",
+"sig": "str_shuffle(string $str): string",
+"desc": "随机打乱字符串中的字符。",
+"ex": ""
+},
+{
+"name": "str_split",
+"cat": "string",
+"sig": "str_split(string $str, int $length = 1): array",
+"desc": "把字符串按固定长度切分为数组。",
+"ex": "str_split(\"abcdef\", 2);   // [\"ab\",\"cd\",\"ef\"]"
+},
+{
+"name": "str_starts_with",
+"cat": "string",
+"sig": "str_starts_with(string $haystack, string $needle): bool",
+"desc": "判断字符串是否以指定前缀开头。",
+"ex": ""
+},
+{
+"name": "str_word_count",
+"cat": "string",
+"sig": "str_word_count(string $string, int $format = 0, ?string $characters = null): mixed",
+"desc": "统计英文单词数量或返回单词数组。",
+"ex": ""
+},
+{
+"name": "strcasecmp",
+"cat": "string",
+"sig": "strcasecmp(string $a, string $b): int",
+"desc": "不区分大小写的字符串比较。",
+"ex": ""
+},
+{
+"name": "strcmp",
+"cat": "string",
+"sig": "strcmp(string $a, string $b): int",
+"desc": "按字节比较两个字符串，返回 <0、0 或 >0。",
+"ex": ""
+},
+{
+"name": "strcspn",
+"cat": "string",
+"sig": "strcspn(string $str, string $mask, int $offset = 0, ?int $length = null): int",
+"desc": "返回开头不包含 $mask 中任何字符的段长度。",
+"ex": ""
+},
+{
+"name": "stream_get_contents",
+"cat": "file",
+"sig": "stream_get_contents(resource $stream, ?int $length = null, int $offset = -1): string|false",
+"desc": "读取流的剩余内容。",
+"ex": ""
+},
+{
+"name": "strftime",
+"cat": "time",
+"sig": "strftime(string $format, ?int $timestamp = null): string",
+"desc": "按本地时间格式输出（C 风格格式）。",
+"ex": ""
+},
+{
+"name": "strip_tags",
+"cat": "hash",
+"sig": "strip_tags(string $string, array|string|null $allowed = null): string",
+"desc": "去掉 HTML/PHP 标签。",
+"ex": ""
+},
+{
+"name": "stripos",
+"cat": "string",
+"sig": "stripos(string $haystack, string $needle, int $offset = 0): int|false",
+"desc": "strpos 的不区分大小写版本。",
+"ex": ""
+},
+{
+"name": "stripslashes",
+"cat": "hash",
+"sig": "stripslashes(string $string): string",
+"desc": "去掉 addslashes 添加的反斜杠。",
+"ex": ""
+},
+{
+"name": "stristr",
+"cat": "string",
+"sig": "stristr(string $haystack, string $needle, bool $before = false): string|false",
+"desc": "strstr 的不区分大小写版本。",
+"ex": ""
+},
+{
+"name": "strlen",
+"cat": "string",
+"sig": "strlen(string $str): int",
+"desc": "返回字符串的字节长度（UTF-8 中文按字节计，按字符计用 mb_strlen）。",
+"ex": "$n = strlen(\"hello\");   // 5"
+},
+{
+"name": "strnatcasecmp",
+"cat": "string",
+"sig": "strnatcasecmp(string $a, string $b): int",
+"desc": "自然顺序比较的不区分大小写版本。",
+"ex": ""
+},
+{
+"name": "strnatcmp",
+"cat": "string",
+"sig": "strnatcmp(string $a, string $b): int",
+"desc": "按“自然顺序”比较（数字按数值比较，如 img2 < img10）。",
+"ex": ""
+},
+{
+"name": "strncasecmp",
+"cat": "string",
+"sig": "strncasecmp(string $a, string $b, int $length): int",
+"desc": "不区分大小写地比较前 $length 个字节。",
+"ex": ""
+},
+{
+"name": "strncmp",
+"cat": "string",
+"sig": "strncmp(string $a, string $b, int $length): int",
+"desc": "只比较前 $length 个字节。",
+"ex": ""
+},
+{
+"name": "strpbrk",
+"cat": "string",
+"sig": "strpbrk(string $str, string $mask): string|false",
+"desc": "查找 $mask 中任一字符首次出现的位置并返回其后部分。",
+"ex": ""
+},
+{
+"name": "strpos",
+"cat": "string",
+"sig": "strpos(string $haystack, string $needle, int $offset = 0): int|false",
+"desc": "查找子串首次出现的字节位置（从 0 开始）；找不到返回 false。",
+"ex": "if (strpos(\"hello\", \"ll\") !== false) { /* 2 */ }"
+},
+{
+"name": "strrev",
+"cat": "string",
+"sig": "strrev(string $str): string",
+"desc": "反转字符串。",
+"ex": ""
+},
+{
+"name": "strrpos",
+"cat": "string",
+"sig": "strrpos(string $haystack, string $needle, int $offset = 0): int|false",
+"desc": "查找子串最后一次出现的位置。",
+"ex": ""
+},
+{
+"name": "strspn",
+"cat": "string",
+"sig": "strspn(string $str, string $mask, int $offset = 0, ?int $length = null): int",
+"desc": "返回开头只包含 $mask 中字符的段长度。",
+"ex": ""
+},
+{
+"name": "strstr",
+"cat": "string",
+"sig": "strstr(string $haystack, string $needle, bool $before = false): string|false",
+"desc": "返回从 $needle 第一次出现到结尾的子串；$before 为 true 时返回之前的部分。",
+"ex": "strstr(\"a@b.com\", \"@\");   // \"@b.com\""
+},
+{
+"name": "strtolower",
+"cat": "string",
+"sig": "strtolower(string $str): string",
+"desc": "转小写（仅 ASCII）。",
+"ex": ""
+},
+{
+"name": "strtotime",
+"cat": "time",
+"sig": "strtotime(string $datetime, ?int $baseTimestamp = null): int|false",
+"desc": "把日期字符串解析为时间戳（支持 \"now\"、\"+1 day\"、\"2026-01-01\" 等）。",
+"ex": "$ts = strtotime(\"+1 day\");"
+},
+{
+"name": "strtoupper",
+"cat": "string",
+"sig": "strtoupper(string $str): string",
+"desc": "转大写（仅 ASCII）。",
+"ex": ""
+},
+{
+"name": "strtr",
+"cat": "string",
+"sig": "strtr(string $str, array|string $replace_pairs, ?string $to = null): string",
+"desc": "字符或子串替换映射。",
+"ex": ""
+},
+{
+"name": "strval",
+"cat": "type",
+"sig": "strval(mixed $value): string",
+"desc": "转为字符串。",
+"ex": ""
+},
+{
+"name": "substr",
+"cat": "string",
+"sig": "substr(string $str, int $offset, ?int $length = null): string",
+"desc": "截取子串；$offset 为负时从末尾倒数，$length 为负时表示去掉末尾若干字符。",
+"ex": "substr(\"abcdef\", 1, 3);   // \"bcd\""
+},
+{
+"name": "substr_compare",
+"cat": "string",
+"sig": "substr_compare(string $haystack, string $needle, int $offset, ?int $length = null, bool $case_insensitive = false): int",
+"desc": "从指定位置比较两个字符串片段。",
+"ex": ""
+},
+{
+"name": "substr_count",
+"cat": "string",
+"sig": "substr_count(string $haystack, string $needle): int",
+"desc": "统计子串出现次数。",
+"ex": ""
+},
+{
+"name": "substr_replace",
+"cat": "string",
+"sig": "substr_replace(string $string, string $replace, int $offset, ?int $length = null): string",
+"desc": "替换字符串中的一段。",
+"ex": ""
+},
+{
+"name": "symlink",
+"cat": "file",
+"sig": "symlink(string $target, string $link): bool",
+"desc": "创建符号链接。",
+"ex": ""
+},
+{
+"name": "sys_get_temp_dir",
+"cat": "file",
+"sig": "sys_get_temp_dir(): string",
+"desc": "返回系统临时目录。",
+"ex": ""
+},
+{
+"name": "tempnam",
+"cat": "file",
+"sig": "tempnam(string $directory, string $prefix): string|false",
+"desc": "在指定目录创建唯一临时文件。",
+"ex": ""
+},
+{
+"name": "time",
+"cat": "time",
+"sig": "time(): int",
+"desc": "返回当前 Unix 时间戳（秒）。",
+"ex": ""
+},
+{
+"name": "touch",
+"cat": "file",
+"sig": "touch(string $filename, ?int $mtime = null): bool",
+"desc": "设置文件修改时间（文件不存在则创建）。",
+"ex": ""
+},
+{
+"name": "trait_exists",
+"cat": "class",
+"sig": "trait_exists(string $trait, bool $autoload = true): bool",
+"desc": "判断 trait 是否已定义。",
+"ex": ""
+},
+{
+"name": "trigger_error",
+"cat": "type",
+"sig": "trigger_error(string $message, int $level = E_USER_NOTICE): bool",
+"desc": "触发用户错误（phpc 中为占位实现）。",
+"ex": ""
+},
+{
+"name": "trim",
+"cat": "string",
+"sig": "trim(string $str, string $characters = \" \\t\\n\\r\\0\\x0B\"): string",
+"desc": "去掉首尾空白字符（或指定的字符集合）。",
+"ex": "trim(\"  hi  \");   // \"hi\""
+},
+{
+"name": "uasort",
+"cat": "array",
+"sig": "uasort(array &$array, callable $callback): bool",
+"desc": "用比较回调排序（保留键）。",
+"ex": ""
+},
+{
+"name": "ucfirst",
+"cat": "string",
+"sig": "ucfirst(string $str): string",
+"desc": "首字母大写。",
+"ex": "ucfirst(\"hello\");   // \"Hello\""
+},
+{
+"name": "ucwords",
+"cat": "string",
+"sig": "ucwords(string $str, string $separators = \" \\t\\r\\n\\f\\v\"): string",
+"desc": "每个单词首字母大写。",
+"ex": ""
+},
+{
+"name": "uksort",
+"cat": "array",
+"sig": "uksort(array &$array, callable $callback): bool",
+"desc": "按键名用回调排序。",
+"ex": ""
+},
+{
+"name": "uniqid",
+"cat": "time",
+"sig": "uniqid(string $prefix = \"\", bool $more_entropy = false): string",
+"desc": "基于微秒生成唯一 ID。",
+"ex": "uniqid(\"id_\");"
+},
+{
+"name": "unlink",
+"cat": "file",
+"sig": "unlink(string $filename): bool",
+"desc": "删除文件。",
+"ex": ""
+},
+{
+"name": "unpack",
+"cat": "hash",
+"sig": "unpack(string $format, string $string): array|false",
+"desc": "把二进制字符串按格式解包。",
+"ex": ""
+},
+{
+"name": "unserialize",
+"cat": "type",
+"sig": "unserialize(string $data): mixed",
+"desc": "反序列化 serialize 的结果。",
+"ex": "$v = unserialize($s);"
+},
+{
+"name": "urldecode",
+"cat": "hash",
+"sig": "urldecode(string $string): string",
+"desc": "URL 解码。",
+"ex": ""
+},
+{
+"name": "urlencode",
+"cat": "hash",
+"sig": "urlencode(string $string): string",
+"desc": "URL 编码（空格转 +）。",
+"ex": "urlencode(\"a b&c\");   // \"a+b%26c\""
+},
+{
+"name": "user_error",
+"cat": "type",
+"sig": "user_error(string $message, int $level = E_USER_NOTICE): bool",
+"desc": "trigger_error 的别名。",
+"ex": ""
+},
+{
+"name": "usleep",
+"cat": "misc",
+"sig": "usleep(int $microseconds): void",
+"desc": "休眠指定微秒数（阻塞点同样释放 VM 锁）。",
+"ex": ""
+},
+{
+"name": "usort",
+"cat": "array",
+"sig": "usort(array &$array, callable $callback): bool",
+"desc": "用比较回调排序（重置键）。",
+"ex": "$a = [3, 1, 2]; usort($a, fn($x, $y) => $x <=> $y);"
+},
+{
+"name": "var_dump",
+"cat": "type",
+"sig": "var_dump(mixed ...$values): void",
+"desc": "打印变量的类型与值（调试用）。",
+"ex": ""
+},
+{
+"name": "var_export",
+"cat": "type",
+"sig": "var_export(mixed $value, bool $return = false): ?string",
+"desc": "输出合法的 PHP 字面量表示。",
+"ex": ""
+},
+{
+"name": "version_compare",
+"cat": "misc",
+"sig": "version_compare(string $version1, string $version2, ?string $operator = null): int|bool",
+"desc": "比较版本号字符串。",
+"ex": "version_compare(\"8.2\", \"8.1\", \">\");   // true"
+},
+{
+"name": "vsprintf",
+"cat": "output",
+"sig": "vsprintf(string $format, array $values): string",
+"desc": "同 sprintf，但参数以数组传入。",
+"ex": ""
+},
+{
+"name": "wordwrap",
+"cat": "hash",
+"sig": "wordwrap(string $string, int $width = 75, string $break = \"\\n\", bool $cut_long_words = false): string",
+"desc": "按指定宽度对文本折行。",
+"ex": ""
+}
+]
+}
