@@ -1,0 +1,31 @@
+# 编译产物
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# 构建/输出目录
+/out/
+/dist/
+/build/
+
+# 编辑器/IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# 临时文件
+*.log
+*.tmp
+*.db
+*.sqlite
+*.sqlite3
+
+# 本地依赖与覆盖率
+/vendor/
+coverage.out
+*.prof
